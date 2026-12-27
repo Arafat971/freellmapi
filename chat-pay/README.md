@@ -29,6 +29,19 @@ with chat + wallet built in.
     - **Packages** — minute packs (e.g. BD 100 min ৳110) used before balance
     - **Cash Out** with 4-digit Txn PIN set/change (demo, localStorage)
     - Refer & Earn (৳10), Watch Ad & Earn (৳2), My Profile, Notifications, FAQ
+  - **Favorites** — star contacts, dialer favorite chips, one-tap call
+  - **Call History** — totals (calls/minutes/spent), search by number/name,
+    date, duration, cost, redial
+  - **Promo Codes** — demo codes `WELCOME10` / `BANGLA20` / `SAUDI50` in Wallet
+  - **Currency switch** — rates in ৳ BDT / SAR / AED / USD (page + phone)
+  - **Chat extras** — emoji picker, demo voice messages with player,
+    typing indicator, ✓✓ seen ticks
+  - **Profile** — photo upload (downscaled, localStorage), name edit,
+    demo-OTP number change, logout
+  - **Watch Ad** — 5 ads/day limit, rotating demo sponsors, ৳2 each
+  - **Referral** — WhatsApp/Facebook share, per-friend earnings, claim total
+  - **Full i18n** — বাংলা / English / عربي toggle (saved), Arabic RTL page
+  - **Landing FAQ** section + floating **live support chat** widget (121 bot)
 - **Agent program** (বাংলা) — commission calculator (A 15% / B 5% / C 10% / D 3%),
   application form, 4-step earning guide
 - **Auth** (demo, localStorage) — register gets ৳10 welcome balance
