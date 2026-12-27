@@ -75,6 +75,11 @@ cp .env.example .env
 nano .env
 ```
 
+> ✅ **সুখবর:** আপনার `.env` ফাইল আমি তৈরি করে রেখেছি (domain `chat-pay.duckdns.org` আর
+> শক্তিশালী passwords বসানো আছে) — Arena workspace-এর `chat-pay/freeswitch/.env` ফাইলটা
+> download করে VPS-এ রাখুন, শুধু PacketExchange-এর ৪টা ঘর (`FILL_FROM_PACKETEXCHANGE`)
+> বসালেই হবে। ফাইলটা কাউকে পাঠাবেন না!
+
 `nano`-তে কোন ঘরে কী বসাবেন (নিচের দিকে arrow key দিয়ে যান):
 | ঘর | কী বসাবেন | কোথা থেকে |
 |---|---|---|

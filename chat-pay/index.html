@@ -107,6 +107,16 @@
           <button class="icon-btn" id="plusBtn" title="Add +">+</button>
         </div>
 
+        <div class="app-call-box">
+          <div class="app-call-head">📲 Free App-to-App Call <span class="free-badge">FREE</span></div>
+          <div class="my-id">আপনার CHAT-Pay ID: <b id="myPeerId">…</b> <span class="muted">(বন্ধুকে এই ID দিন)</span></div>
+          <div class="app-call-row">
+            <input id="appPeerInput" placeholder="বন্ধুর CHAT-Pay ID দিন (CP-XXXXXX)" autocomplete="off" autocapitalize="characters">
+            <button id="appCallBtn" type="button">📞 App Call</button>
+          </div>
+          <p class="app-call-note">দুজনেই site খোলা রাখুন · internet + microphone লাগবে · মোবাইল নম্বরে কল শীঘ্রই আসছে</p>
+        </div>
+
         <div class="recent">
           <div class="recent-head"><b>Recent calls</b><span class="muted" id="recentCount"></span></div>
           <ul id="recentList"></ul>
@@ -289,6 +299,7 @@
           <button id="speakerBtn">🔊<small>Speaker</small></button>
           <button id="videoBtn">🎥<small>Hold</small></button>
         </div>
+        <button class="end-btn hidden" id="acceptCallBtn" style="background:#00c853" aria-label="Accept call">✅</button>
         <button class="end-btn" id="endCallBtn">📞</button>
       </div>
 
@@ -577,6 +588,7 @@
 <div class="toast hidden" id="toast"></div>
 
 <script src="sip-call.js"></script>
+<script src="webrtc-call.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

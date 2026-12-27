@@ -257,8 +257,15 @@ function startCall(number){
   }, 1000);
 }
 function endCall(auto=false){
-  if(!calling) return;
+  if(!calling){ /* incoming app call not yet accepted — red button = decline */
+    if(window.ChatPayWebRTC && window.ChatPayWebRTC.isBusy()){ window.ChatPayWebRTC.decline(); window.ChatPayWebRTC.hangup(); }
+    $('#callScreen').classList.add('hidden'); $('#acceptCallBtn')?.classList.add('hidden');
+    return;
+  }
   calling = false; clearInterval(callTimer);
+  $('#acceptCallBtn')?.classList.add('hidden');
+  if(window.ChatPaySip) window.ChatPaySip.hangup(); /* no-op unless a real SIP session exists */
+  if(window.ChatPayWebRTC) window.ChatPayWebRTC.hangup(); /* no-op unless a WebRTC call is active */
   const durationMin = callSecs/60;
   let cost = durationMin * callRate;
   let fromPack = 0;
@@ -280,9 +287,62 @@ function endCall(auto=false){
   const packNote = fromPack > 0 ? ` · 📦 ${fromPack.toFixed(1)} min from pack` : '';
   toast(auto ? `ব্যালেন্স/প্যাক শেষ — call ended. Cost <b>${fmt(cost)}</b>${packNote}` : `Call ended · ${mm}:${ss} · Cost <b>${fmt(cost)}</b>${packNote}`);
 }
+/* ---------- free app-to-app WebRTC calls (webrtc-call.js) ---------- */
+let appCallPeer = null;
+function showAppCallScreen(label, sub){
+  $('#callNumber').textContent = label;
+  $('#callSub').textContent = sub;
+  $('#callAvatar').textContent = '📲';
+  $('#callTimer').textContent = '00:00';
+  $('#callCost').textContent = 'FREE';
+  $('#callScreen').classList.remove('hidden');
+}
+function startAppTimer(){
+  callSecs = 0; clearInterval(callTimer);
+  callTimer = setInterval(()=>{
+    callSecs++;
+    const mm = String(Math.floor(callSecs/60)).padStart(2,'0'), ss = String(callSecs%60).padStart(2,'0');
+    $('#callTimer').textContent = `${mm}:${ss}`;
+    $('#callCost').textContent = 'FREE';
+  }, 1000);
+}
+function appCallHooks(){
+  return {
+    onConnected: ()=>{ if(calling) $('#callSub').textContent = 'Connected · Free App Call 📲'; },
+    onRemoteEnd: ()=>{ if(calling) endCall(true); },
+    onFailed: (e)=>{ toast('App call failed: ' + e.message); if(calling) endCall(true); },
+  };
+}
+function startAppCall(){
+  if(!window.ChatPayWebRTC){ toast('App call এখনো load হয়নি — page reload করুন'); return; }
+  const to = ($('#appPeerInput')?.value || '').trim().toUpperCase();
+  if(!/^CP-[A-Z0-9]{4,8}$/.test(to)){ toast('সঠিক CHAT-Pay ID দিন (CP-XXXXXX)'); return; }
+  if(to === window.ChatPayWebRTC.myId()){ toast('নিজেকে কল করা যাবে না 😅'); return; }
+  appCallPeer = to; dialled = to; calling = true; callRate = 0;
+  showAppCallScreen(to, 'Calling… বন্ধুর app-ও খোলা থাকতে হবে');
+  startAppTimer();
+  window.ChatPayWebRTC.call(to, appCallHooks());
+}
+function incomingAppCall(from){
+  appCallPeer = from; dialled = from;
+  showAppCallScreen(from, 'Incoming App Call… 📲');
+  $('#acceptCallBtn').classList.remove('hidden');
+}
+$('#appCallBtn')?.addEventListener('click', startAppCall);
+$('#acceptCallBtn')?.addEventListener('click', async ()=>{
+  $('#acceptCallBtn').classList.add('hidden');
+  calling = true; callRate = 0;
+  $('#callSub').textContent = 'Connecting…';
+  startAppTimer();
+  await window.ChatPayWebRTC.accept(appCallHooks());
+});
+if(window.ChatPayWebRTC){
+  const el = $('#myPeerId'); if(el) el.textContent = window.ChatPayWebRTC.myId();
+  window.ChatPayWebRTC.init({ onIncoming: (from)=>incomingAppCall(from) }).catch(e=>console.warn('[webrtc] init failed', e));
+}
 $('#callBtn').addEventListener('click', ()=>startCall(dialled || (countrySelect.value==='+880' ? '01712345678' : '')));
 $('#endCallBtn').addEventListener('click', ()=>endCall(false));
-$('#muteBtn').addEventListener('click', e=>{ e.currentTarget.classList.toggle('on'); toast(e.currentTarget.classList.contains('on')?'Microphone muted 🔇':'Microphone on 🎤'); });
+$('#muteBtn').addEventListener('click', e=>{ e.currentTarget.classList.toggle('on'); if(window.ChatPayWebRTC) window.ChatPayWebRTC.setMuted(e.currentTarget.classList.contains('on')); toast(e.currentTarget.classList.contains('on')?'Microphone muted 🔇':'Microphone on 🎤'); });
 $('#speakerBtn').addEventListener('click', e=>{ e.currentTarget.classList.toggle('on'); toast(e.currentTarget.classList.contains('on')?'Speaker on 🔊':'Speaker off'); });
 $('#videoBtn').addEventListener('click', e=>{ e.currentTarget.classList.toggle('on'); toast(e.currentTarget.classList.contains('on')?'Call on hold ⏸':'Call resumed'); });
 
