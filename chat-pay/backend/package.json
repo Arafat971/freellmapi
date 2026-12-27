@@ -1,0 +1,18 @@
+{
+  "name": "chatpay-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CHAT-Pay real backend: OTP auth, server-side wallet, payments, calling provider adapters, agent API, admin panel, push subscriptions. Zero required dependencies (web-push is optional, loaded dynamically when VAPID keys are set).",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}

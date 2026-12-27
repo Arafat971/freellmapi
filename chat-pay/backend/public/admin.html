@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHAT-Pay Admin Panel</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,'Hind Siliguri',sans-serif;background:#f3fff6;color:#102418}
+  header{background:linear-gradient(90deg,#00b248,#007e2c);color:#fff;padding:1rem 5vw;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+  header img{width:44px;height:44px;border-radius:12px} h1{font-size:1.3rem;margin:0} header small{display:block;color:#d6ffe2}
+  main{max-width:1000px;margin:auto;padding:1.4rem 4vw;display:grid;gap:1.2rem}
+  .card{background:#fff;border:2px solid #d9f5e3;border-radius:18px;padding:1.1rem 1.3rem;box-shadow:0 10px 24px rgba(0,122,46,.08)}
+  h2{margin:.2rem 0 .8rem;font-size:1.15rem}
+  label{font-weight:700;display:block;margin-top:.6rem} input,select{border:2px solid #d9f5e3;border-radius:10px;padding:.55rem .75rem;width:100%;margin-top:.25rem}
+  button{background:#00c853;color:#fff;border:none;font-weight:800;border-radius:999px;padding:.6rem 1.2rem;cursor:pointer;margin-top:.7rem}
+  button.secondary{background:#ffd500;color:#20300a} button:disabled{opacity:.5}
+  table{width:100%;border-collapse:collapse;margin-top:.6rem} th,td{border-bottom:1px solid #e2f2e8;padding:.5rem;text-align:left;font-size:.92rem}
+  .muted{color:#5b6b60;font-size:.88rem} .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end} .row>div{flex:1;min-width:180px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}
+  .stat{background:#e8fff1;border-radius:14px;padding:.8rem;text-align:center} .stat b{display:block;font-size:1.3rem;color:#007a2e}
+  pre{background:#062b15;color:#b9ffd0;border-radius:12px;padding:.9rem;overflow:auto;font-size:.82rem;max-height:240px}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#062b15;color:#fff;font-weight:700;padding:.8rem 1.3rem;border-radius:999px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<header><img src="/" alt="" onerror="this.style.display='none'"><div><h1>CHAT-Pay Admin Panel<small>OTP Auth · Server Wallet · Rates · Users · Providers</small></h1></div></header>
+<main>
+  <section class="card">
+    <h2>🔑 Connection</h2>
+    <div class="row">
+      <div><label>API Base URL (blank = same origin)<input id="apiBase" placeholder="http://localhost:4100"></label></div>
+      <div><label>Admin Token (x-admin-token)<input id="adminToken" type="password" placeholder="ADMIN_TOKEN env"></label></div>
+      <button id="loadAll">Load rates / users / stats</button>
+    </div>
+    <p class="muted">API: <span id="apiUrl"></span> · Dev defaults: ADMIN_TOKEN=dev-admin-token, OTP code is returned in the request-otp response.</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card">
+    <h2>📱 Demo User Login (mobile OTP, real server)</h2>
+    <div class="row">
+      <div><label>Phone<input id="phone" placeholder="01712345678"></label></div>
+      <button id="reqOtp" class="secondary">Request OTP</button>
+      <div><label>OTP code<input id="otp" placeholder="6-digit code"></label></div>
+      <button id="verifyOtp">Verify &amp; Sign in</button>
+    </div>
+    <pre id="meOut">Not signed in. New numbers get ৳10 welcome balance server-side.</pre>
+    <div class="row">
+      <div><label>Recharge amount (৳, mock)<input id="rechargeAmt" type="number" value="500"></label></div>
+      <button id="doRecharge">Recharge (mock)</button>
+      <div><label>Test call seconds (to Bangladesh)<input id="callSecs" type="number" value="60"></label></div>
+      <button id="doCall" class="secondary">Complete test call</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📊 Rates (edit → live for all users)</h2>
+    <div id="ratesWrap"></div>
+  </section>
+
+  <section class="card">
+    <h2>👥 Users &amp; Balance Adjustment</h2>
+    <div id="usersWrap" class="muted">Load to see users.</div>
+  </section>
+
+  <section class="card">
+    <h2>🔌 Providers status</h2>
+    <pre id="providersOut">…</pre>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+const savedToken = localStorage.getItem('cpay_admin_token') || '';
+$('#adminToken').value = savedToken;
+const base = () => ($('#apiBase').value || location.origin).replace(/\/$/, '');
+$('#apiUrl').textContent = base();
+$('#apiBase').addEventListener('change', () => { $('#apiUrl').textContent = base(); });
+let userToken = localStorage.getItem('cpay_user_token') || '';
+function toast(m){ const t=$('#toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',3200); }
+async function api(path, opts={}){
+  const headers = Object.assign({'Content-Type':'application/json'}, opts.headers||{});
+  const at = $('#adminToken').value || savedToken;
+  if(at && path.startsWith('/api/admin')) headers['X-Admin-Token'] = at;
+  if(userToken && !path.startsWith('/api/admin')) headers['Authorization'] = 'Bearer ' + userToken;
+  const res = await fetch(base()+path, {...opts, headers});
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error?.message || ('HTTP '+res.status));
+  return data;
+}
+async function loadAll(){
+  const at = $('#adminToken').value; localStorage.setItem('cpay_admin_token', at);
+  try{
+    const stats = await api('/api/admin/stats');
+    $('#stats').innerHTML = [['Users',stats.users],['Total balance','৳'+(stats.totalBalancePaisa/100).toFixed(2)],['Payments',stats.payments],['Paid','৳'+(stats.paidPaisa/100).toFixed(2)],['Calls',stats.calls]].map(([k,v])=>`<div class="stat"><b>${v}</b>${k}</div>`).join('');
+    const rates = await api('/api/rates');
+    $('#ratesWrap').innerHTML = '<table><tr><th>Country</th><th>Code</th><th>Rate ৳/min</th><th></th></tr>' + rates.rates.map(r=>`<tr><td>${r.flag} ${r.name}</td><td>${r.code}</td><td><input style="width:110px" id="rate-${r.code.replace('+','')}" type="number" step="0.01" value="${(r.ratePaisa/100).toFixed(2)}"></td><td><button data-save-rate="${r.code}">Save</button></td></tr>`).join('') + '</table>';
+    document.querySelectorAll('[data-save-rate]').forEach(b=>b.onclick = async ()=>{
+      const code = b.dataset.saveRate; const rate = $('#rate-'+code.replace('+','')).value;
+      await api('/api/admin/rates', {method:'PATCH', body: JSON.stringify({code, rate})});
+      toast('✅ Rate updated for ' + code);
+    });
+    const users = await api('/api/admin/users');
+    $('#usersWrap').innerHTML = users.users.length ? '<table><tr><th>Phone</th><th>Name</th><th>Balance</th><th>Adjust ৳</th><th></th></tr>' + users.users.map(u=>`<tr><td>${u.phone}</td><td>${u.name||'—'}</td><td>৳${u.balance}</td><td><input style="width:100px" id="adj-${u.id}" type="number" placeholder="± amount"></td><td><button data-adjust="${u.id}">Apply</button></td></tr>`).join('') + '</table>' : '<p>No users yet — sign in with OTP above.</p>';
+    document.querySelectorAll('[data-adjust]').forEach(b=>b.onclick = async ()=>{
+      const amt = $('#adj-'+b.dataset.adjust).value;
+      await api('/api/admin/users/'+b.dataset.adjust+'/adjust', {method:'POST', body: JSON.stringify({amount: amt})});
+      toast('✅ Balance adjusted'); loadAll();
+    });
+    const prov = await api('/api/providers/status');
+    $('#providersOut').textContent = JSON.stringify(prov, null, 2);
+  }catch(e){ toast('⚠️ ' + e.message); }
+}
+$('#loadAll').onclick = loadAll;
+$('#reqOtp').onclick = async ()=>{
+  const phone = $('#phone').value.trim();
+  const r = await api('/api/auth/request-otp', {method:'POST', body: JSON.stringify({phone})});
+  if(r.demoOtp){ $('#otp').value = r.demoOtp; toast('📩 Demo OTP auto-filled: ' + r.demoOtp); }
+  else toast('OTP sent by SMS');
+};
+async function refreshMe(){
+  if(!userToken) return;
+  const r = await api('/api/me'); const w = await api('/api/wallet');
+  $('#meOut').textContent = JSON.stringify({user:r.user, wallet:w}, null, 2);
+}
+$('#verifyOtp').onclick = async ()=>{
+  localStorage.setItem('cpay_admin_token', $('#adminToken').value);
+  const r = await api('/api/auth/verify-otp', {method:'POST', body: JSON.stringify({phone: $('#phone').value.trim(), code: $('#otp').value.trim()})});
+  userToken = r.token; localStorage.setItem('cpay_user_token', userToken);
+  toast('✅ Signed in'); await refreshMe(); loadAll();
+};
+$('#doRecharge').onclick = async ()=>{
+  const r = await api('/api/wallet/recharge', {method:'POST', body: JSON.stringify({amount: +$('#rechargeAmt').value, provider:'mock'})});
+  toast('✅ Recharged, status: ' + r.payment.status); await refreshMe(); loadAll();
+};
+$('#doCall').onclick = async ()=>{
+  const r = await api('/api/calls/complete', {method:'POST', body: JSON.stringify({to:'+8801712345678', seconds: +$('#callSecs').value})});
+  toast('📞 Call charged ৳' + (r.call.chargePaisa/100).toFixed(2)); await refreshMe(); loadAll();
+};
+loadAll(); refreshMe();
+</script>
+</body>
+</html>

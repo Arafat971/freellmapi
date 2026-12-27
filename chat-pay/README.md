@@ -57,6 +57,18 @@ with chat + wallet built in.
 > browser's `localStorage`. To go live, connect a licensed carrier/SIP route
 > and bKash/Nagad/Rocket payment checkout, and move auth/wallet to a server.
 
+## Backend (`backend/`)
+
+A real Node.js API foundation lives in [`backend/`](backend/README.md):
+mobile-OTP auth (JWT), server-authoritative wallet in integer paisa,
+recharge + signature-verified idempotent payment webhooks
+(mock/SSLCommerz/bKash/Nagad adapters), call sessions with Twilio Voice
+tokens, agent dashboard/cash-out API, Web Push subscriptions, and a working
+admin panel at `/admin` (rates, users, balance adjustments). It has zero
+required dependencies and a 9-test `npm test` suite. The static site above
+still runs standalone in demo mode until provider credentials are added —
+see `backend/.env.example` and `backend/README.md` for the go-live checklist.
+
 ## Run locally
 
 ```bash
