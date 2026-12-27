@@ -11,7 +11,10 @@
 
 ## 🟢 সহজ গাইড — শুরু থেকে শেষ (নতুনদের জন্য)
 
-মোট সময় ~৩০–৪৫ মিনিট। খরচ: PacketExchange test $5 + Vultr-এ প্রথম $10–20 credit।
+মোট সময় ~৩০–৪৫ মিনিট। **ফ্রি ভার্সন:** VPS = Oracle Cloud Always Free ($0 চিরদিনের জন্য),
+ক্যারিয়ার = PacketExchange test credit দিয়ে ফ্রি টেস্ট। (আসল ব্যবসায় মোবাইল কলের
+খরচ প্রতি মিনিটে ক্যারিয়ারকে দিতেই হয় — সেটা গ্রাহকের wallet টাকা থেকে কাটবে।
+Vultr-এর paid ($20/মাস) পথও নিচে বিকল্প হিসেবে আছে।)
 
 ### ধাপ ১ — PacketExchange অ্যাকাউন্ট + বাংলাদেশ রুট ($5 test)
 1. https://packetexchange.io/register — email+password দিন অথবা Google দিয়ে ঢুকুন
@@ -22,19 +25,36 @@
    `host`, `username`, `password`, port `5060` (digest auth, REGISTER লাগে না)
 5. এই ৪টা তথ্য নিজের কাছে (খাতায়/নোটে) লিখে রাখুন — **আমাকে বা চ্যাটে পাঠাবেন না!**
 
-### ধাপ ২ — Vultr Singapore VPS কেনা
-1. https://www.vultr.com — **Sign Up** (email/Google), payment card যোগ করুন, মিনিমাম $10 credit দিন
-2. **Deploy** বাটন → Cloud Compute → Region: **Singapore** → OS: **Ubuntu 24.04 LTS**
-3. Plan: **2 vCPU / 4 GB RAM (Regular, ~$20/মাস)** → **Deploy Now** (১ মিনিটে রেডি)
-4. Server-এর **IPv4 IP** কপি করুন; panel-এ root password দেখায় (চোখের icon)
-5. Login করার সহজ উপায়: server row-র **⋯ menu → View Console** (browser থেকেই terminal খুলবে, কিছু install লাগবে না)
+> 💡 **$5 বাঁচাতে চাইলে:** PacketExchange support-কে এই message-টা পাঠান (copy-paste করুন) —
+> test credit / invite code চাইলে ওরা দিতে পারে (invite code-এ সর্বোচ্চ $50 test credit পর্যন্ত হয়):
+> *"Hi, we are evaluating wholesale voice termination to Bangladesh for a new calling app (CHAT-Pay). Could you please share test credit or an invite code so we can test the Bangladesh route before funding our account?"*
+> $5 দিলেই সাথে সাথে শুরু করা যায় — দুটোর যেকোনো একটা হলেই চলবে।
+
+### ধাপ ২ — Oracle Cloud Always Free VPS ($0 চিরদিনের জন্য) 🆓
+Vultr-এর বদলে Oracle-এর **Always Free** সার্ভার নিন — টাকা লাগবে না:
+
+1. https://www.oracle.com/cloud/free/ → **Start for free** — country, নাম, email দিন, email verify করুন
+2. ⚠️ **Home Region = Singapore** বাছুন — এটা পরে আর বদলানো যায় না! Capacity না থাকলে পাশের region (Tokyo) নিন
+3. Address + phone দিন, তারপর **card verification**: আসল card (credit/debit, নিজের নামে) লাগবে
+   শুধু পরিচয় যাচাইয়ের জন্য — ~$1-এর একটা temporary hold দেখাবে, যা ৩–৫ দিনে অটোমেটিক ফেরত আসে।
+   ⚠️ Prepaid/virtual card Oracle নেয় না। Free account-এ **কোনো চার্জ হয় না**।
+4. Account activate হওয়ার email আসবে (কিছুটা সময় লাগতে পারে)
+5. Console-এ ঢুকে **Compute → Instances → Create instance**:
+   - Name: `chatpay-voice` · Image: **Ubuntu 24.04** · Shape: **VM.Standard.A1.Flex** → **2 OCPU / 12 GB RAM** (free সীমা)
+   - Public IPv4: **Assign** করুন · SSH key: "Generate a key pair" দিয়ে **private key download করে রাখুন**
+6. ❌ "Out of host capacity" দেখালে ঘাবড়াবেন না — অন্য Availability Domain try করুন অথবা কিছুক্ষণ পরে আবার চেষ্টা করুন (Singapore-এ capacity মাঝে মাঝে শেষ হয়ে যায়)
+7. **Network security list**-এ এই port গুলো খুলুন (Networking → Virtual Cloud Network → Security Lists → Add Ingress Rules):
+   `22/tcp` (SSH), `5060/udp`, `5060/tcp`, `7443/tcp`, `16384–32768/udp` — সব Source: `0.0.0.0/0`
+8. Login: terminal-এ `ssh -i <download-করা-key> ubuntu@<server-IP>` (Windows হলে PowerShell-এও এই একই command চলে)
+
+> 💰 বিকল্প (paid, সহজ): Vultr Singapore 2 vCPU/4GB ~$20/মাস — ধাপগুলো একই, শুধু সাইনআপের জায়গা বদলাবে।
 
 ### ধাপ ৩ — Free domain (DuckDNS, বিনামূল্যে) + SSL certificate
 Browser (WSS)-এর জন্য একটা domain লাগে — টাকা দিয়ে কেনার দরকার নেই:
 1. https://www.duckdns.org — GitHub/Google দিয়ে login → subdomain নিন, যেমন `chatpaysip`
    → আপনার domain: `chatpaysip.duckdns.org`, current IP-তে VPS-এর IP বসিয়ে **update** চাপুন
 
-VPS terminal-এ (View Console বা SSH দিয়ে login করে):
+VPS terminal-এ (SSH দিয়ে login করে — ধাপ ২-এর `ssh -i ... ubuntu@IP`):
 ```bash
 apt update && apt install -y docker.io docker-compose-v2 certbot
 # SSL certificate (domain-এর জন্য, বিনামূল্যে):
@@ -75,6 +95,11 @@ docker logs chatpay-freeswitch --tail 30
 docker logs chatpay-cdr-watcher --tail 20
 ```
 `cdr-watcher` log-এ **"subscribed to CHANNEL_HANGUP_COMPLETE"** দেখলেই বুঝবেন সব চলছে ✅
+
+> ⚠️ Oracle ARM সার্ভারে `docker compose up` সময় image error দিলে
+> ("no matching manifest for linux/arm64") — ঘাবড়াবেন না, screenshot আমাকে পাঠান;
+> আমি ARM-এর জন্য build ফাইল তৈরি করে দেব। প্রথমে শুধু এই command দিয়ে দেখে নিতে পারেন:
+> `docker pull signalwire/freeswitch:latest`
 Firewall (VPS terminal-এ একবার): `ufw allow 5060/udp; ufw allow 5060/tcp; ufw allow 7443/tcp; ufw allow 16384:32768/udp; ufw allow ssh; ufw enable`
 
 ### ধাপ ৫ — Vercel-এ ৫টা env var (2 মিনিট)
