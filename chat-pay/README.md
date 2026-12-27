@@ -17,6 +17,18 @@ with chat + wallet built in.
   - **Wallet** — prepaid balance, demo recharge via bKash / Nagad / Rocket /
     Agent Cash, transaction history
   - **Rates** — searchable per-minute rates for 14 countries
+  - **Calls** — call history with duration/cost and one-tap redial
+  - **Contacts** — saved contacts, search, add-contact form, call/chat from contact
+  - **More** (modelled on the eFon Call app screens)
+    - Tutorial Center banner + Bengali video-tutorial help card
+    - **Wallet & Payment grid**: Wallet · Packages · Transactions ·
+      bKash/Nagad · Cash Out · Txn PIN
+    - **Add Money** screen — Manual (Send Money) / Instant Auto Pay tabs,
+      Bangla QR (demo QR in `assets/demo-qr.png`, download/share), bKash /
+      Nagad / Rocket send-money + TrxID verify
+    - **Packages** — minute packs (e.g. BD 100 min ৳110) used before balance
+    - **Cash Out** with 4-digit Txn PIN set/change (demo, localStorage)
+    - Refer & Earn (৳10), Watch Ad & Earn (৳2), My Profile, Notifications, FAQ
 - **Agent program** (বাংলা) — commission calculator (A 15% / B 5% / C 10% / D 3%),
   application form, 4-step earning guide
 - **Auth** (demo, localStorage) — register gets ৳10 welcome balance

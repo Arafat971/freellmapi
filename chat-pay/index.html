@@ -139,6 +139,7 @@
           <small>Calling balance · কলিং ব্যালেন্স</small>
           <div class="wallet-amount bal">৳10.00</div>
           <small id="walletMinutes">≈ 7 minutes to Bangladesh</small>
+          <small id="walletPack" class="pack-line"></small>
         </div>
         <b class="sec-title">Add money · টাকা যোগ করুন</b>
         <div class="pay-grid">
@@ -151,6 +152,7 @@
           <button data-amt="100">৳100</button><button data-amt="200">৳200</button>
           <button data-amt="500">৳500</button><button data-amt="1000">৳1000</button>
         </div>
+        <button class="see-rates-btn" data-goto-tab="rates">🌐 See calling rates · রেট দেখুন →</button>
         <b class="sec-title">Transactions · লেনদেন</b>
         <ul class="tx-list" id="txList"></ul>
       </div>
@@ -163,6 +165,88 @@
         </div>
         <input class="search" id="rateSearchPhone" type="search" placeholder="🔍 Country search…">
         <ul class="rate-list" id="rateListPhone"></ul>
+      </div>
+
+      <!-- CALLS PANEL -->
+      <div class="panel" id="panel-calls">
+        <div class="app-top">
+          <div class="app-brand"><img src="assets/logo.png" alt=""> <b>Calls</b></div>
+          <span class="badge green-badge" id="callsBadge">History</span>
+        </div>
+        <ul class="calls-list" id="callsList"></ul>
+      </div>
+
+      <!-- CONTACTS PANEL -->
+      <div class="panel" id="panel-contacts">
+        <div class="app-top">
+          <div class="app-brand"><img src="assets/logo.png" alt=""> <b>Contacts</b></div>
+          <span class="badge green-badge" id="contactsCount"></span>
+        </div>
+        <input class="search" id="contactSearch" type="search" placeholder="🔍 Search contacts…">
+        <ul class="contacts-list" id="contactsList"></ul>
+        <b class="sec-title">Add contact · নতুন কন্ট্যাক্ট</b>
+        <form id="addContactForm" class="add-contact">
+          <input id="newContactName" placeholder="Name নাম" required>
+          <input id="newContactNumber" placeholder="Number নম্বর" required>
+          <button type="submit">➕ Add</button>
+        </form>
+      </div>
+
+      <!-- MORE PANEL -->
+      <div class="panel" id="panel-more">
+        <div class="app-top">
+          <div class="app-brand"><img src="assets/logo.png" alt=""> <b>More</b></div>
+          <div class="more-top-actions">
+            <button class="wallet-chip" data-goto-tab="wallet">💳 <span class="bal">৳10.00</span></button>
+            <button class="bell-btn" id="bellBtn" aria-label="Notifications">🔔<span class="bell-badge" id="bellBadge">2</span></button>
+          </div>
+        </div>
+
+        <button class="tutorial-banner" id="tutorialBanner">
+          <img src="assets/logo.png" alt="CHAT-Pay">
+          <span class="tb-text">
+            <b class="tb-title">CHAT-Pay <mark>Tutorial Center</mark></b>
+            <span class="tb-bn">সফটওয়্যার কিভাবে ব্যবহার করবেন?</span>
+            <span class="tb-sub">এখানে দেখুন সহজ ভিডিও টিউটোরিয়াল</span>
+          </span>
+          <span class="tb-play">▶</span>
+        </button>
+
+        <div class="more-help">
+          <b>কোনো কিছু বুঝতে অসুবিধা হচ্ছে?</b>
+          <p>এখানে ক্লিক করে সহজ ভিডিও টিউটোরিয়াল দেখুন।</p>
+          <button class="more-help-btn" id="moreTutorialBtn"><span>◎ ভিডিও টিউটোরিয়াল দেখুন</span><span>›</span></button>
+        </div>
+
+        <div class="more-sec-head"><b>💳 WALLET &amp; PAYMENT</b><span>রিচার্জ ও হিসাব</span></div>
+        <div class="more-grid">
+          <button data-sub="walletmain">💳<span>Wallet</span></button>
+          <button data-sub="packages">📦<span>Packages</span></button>
+          <button data-sub="transactions">🧾<span>Transactions</span></button>
+          <button data-sub="addmoney">📱<span>bKash /<br>Nagad</span></button>
+          <button data-sub="cashout">👑<span>Cash Out</span></button>
+          <button data-sub="txnpin">🔑<span>Txn PIN</span><span class="tile-badge">!</span></button>
+        </div>
+
+        <div class="more-sec-head"><b>🎁 EARN &amp; MORE</b><span>আয় ও সাহায্য</span></div>
+        <div class="more-grid">
+          <button data-sub="referral">🎁<span>Refer &amp;<br>Earn</span></button>
+          <button data-sub="watchad">📺<span>Watch Ad<br>&amp; Earn</span></button>
+          <button data-sub="profile">👤<span>My<br>Profile</span></button>
+          <button data-sub="notifications">🔔<span>Notifi-<br>cations</span></button>
+          <button data-sub="faq">❓<span>FAQ &amp;<br>Help</span></button>
+          <button id="moreAgentBtn">🧑‍💼<span>Agent<br>Panel</span></button>
+        </div>
+      </div>
+
+      <!-- SUB SCREEN (More / Wallet sub-pages inside the phone) -->
+      <div class="call-screen sub-screen hidden" id="subScreen">
+        <div class="sub-head">
+          <button id="subBack" aria-label="Back">←</button>
+          <b id="subTitle">Title</b>
+          <span class="sub-head-balance bal">৳10.00</span>
+        </div>
+        <div class="sub-body" id="subBody"></div>
       </div>
 
       <!-- IN-CALL OVERLAY -->
@@ -181,11 +265,13 @@
       </div>
 
       <!-- BOTTOM NAV -->
-      <nav class="bottom-nav">
+      <nav class="bottom-nav six">
         <button data-tab="dialer" class="active">📞<small>Dialer</small></button>
+        <button data-tab="calls">🕐<small>Calls</small></button>
         <button data-tab="chats">💬<small>Chats</small><span class="dot" id="chatDot"></span></button>
         <button data-tab="wallet">💳<small>Wallet</small></button>
-        <button data-tab="rates">🌐<small>Rates</small></button>
+        <button data-tab="contacts">👥<small>Contacts</small></button>
+        <button data-tab="more">▦<small>More</small></button>
       </nav>
     </div>
     <p class="phone-hint">👆 Try it — type a number, press the green call button</p>
