@@ -111,6 +111,14 @@ Any long-running Node host works (Railway, Render, Fly.io, a VPS):
 `DB_PATH` volume (or Postgres). Point the static frontend at this API base
 URL and move its auth/wallet calls from `localStorage` to these endpoints.
 
+**Vercel (already wired):** the repo root of the site (`chat-pay/`) is a
+Vercel project with the static frontend at `/` and this backend as a
+serverless function at `/api/*` via `api/[...path].js` (+ `vercel.json`).
+Create the project with Root Directory `chat-pay`, set env vars
+`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_ANON_KEY`),
+`JWT_SECRET`, `ADMIN_TOKEN`, `NODE_ENV=production`, then deploy.
+Health: `GET /api/health` → `"store":"supabase"`. Admin panel: `/api/admin`.
+
 ## Tests
 
 ```bash
