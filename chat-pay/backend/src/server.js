@@ -106,6 +106,11 @@ function createServer(store) {
     const country = countryForNumber(to);
     const durationMin = seconds / 60;
     let fromPack = 0;
+    if (String(to || '').replace(/\D/g, '') === '121') { // free customer care — never billed
+      call.to = to; call.seconds = seconds; call.chargePaisa = 0;
+      call.fromPackMins = 0; call.country = country.code; call.status = 'charged';
+      store.save(); return call;
+    }
     if (user.pack && user.pack.code === country.code && user.pack.mins > 0) {
       fromPack = Math.min(user.pack.mins, durationMin);
       user.pack.mins = round2(user.pack.mins - fromPack);
@@ -151,7 +156,7 @@ function createServer(store) {
     try {
       /* ---- public ---- */
       if (method === 'GET' && pathname === '/health') return sendJson(res, 200, { ok: true, service: 'chatpay-api', store: store.mode || 'unknown', time: nowIso() });
-      if (method === 'GET' && pathname === '/') return sendJson(res, 200, { name: 'CHAT-Pay API', status: 'ok', providers: providers.providerStatus(), endpoints: ['/api/auth/request-otp', '/api/auth/verify-otp', '/api/me', '/api/wallet', '/api/wallet/recharge', '/api/rates', '/api/packages', '/api/calls/session', '/api/calls/complete', '/api/agent/dashboard', '/admin'] });
+      if (method === 'GET' && pathname === '/') return sendJson(res, 200, { name: 'CHAT-Pay API', status: 'ok', providers: providers.providerStatus(), endpoints: ['/api/auth/request-otp', '/api/auth/verify-otp', '/api/me', '/api/wallet', '/api/wallet/recharge', '/api/rates', '/api/packages', '/api/calls/session', '/api/calls/complete', '/api/calls/sip-config', '/api/calls/cdr', '/api/agent/dashboard', '/admin'] });
       if (method === 'GET' && pathname === '/admin') {
         const file = path.join(__dirname, '..', 'public', 'admin.html');
         const html = fs.readFileSync(file, 'utf8');
@@ -266,11 +271,18 @@ function createServer(store) {
         const call = { id: 'call_' + store.nextId('call'), userId: u.id, to, seconds: 0, chargePaisa: 0, status: 'pending', createdAt: nowIso() };
         db.calls.push(call); store.save();
         const voiceToken = providers.twilioVoiceToken('chatpay-' + u.id);
+        const sip = providers.sipClientConfig(u);
+        // Hard cap for the media server: pack seconds + what the balance affords.
+        const maxSeconds = isFree ? 3600 : Math.min(7200,
+          Math.floor(packMins * 60) + (country.ratePaisa > 0 ? Math.floor(u.balancePaisa / country.ratePaisa * 60) : 0));
         return sendJson(res, 201, {
           callId: call.id, country: country.code, ratePaisa: country.ratePaisa, packMins: round2(packMins),
+          maxSeconds, provider: sip.configured ? 'freeswitch-webrtc' : (voiceToken ? 'twilio' : 'demo'),
           calling: providers.providerStatus().calling,
-          voiceToken,
-          message: voiceToken ? 'Use @twilio/voice-sdk Device with voiceToken to place a real call.' : 'Calling provider not configured yet — set TWILIO_* (or Vonage/SIP) env vars. Session created for billing.',
+          voiceToken, sip,
+          message: sip.configured
+            ? 'Real call: connect the browser with SIP.js using `sip` config, INVITE the destination with header X-ChatPay-CallId=' + call.id + '. FreeSWITCH CDR webhook will bill server-side.'
+            : (voiceToken ? 'Use @twilio/voice-sdk Device with voiceToken to place a real call.' : 'Calling provider not configured yet — set FREESWITCH_WSS_URL + SIP_CARRIER_HOST + SIP_DOMAIN + FREESWITCH_EXTENSION_PASSWORD (see chat-pay/freeswitch/) or TWILIO_* env vars. Session created for billing.'),
         });
       }
       if (method === 'POST' && pathname === '/api/calls/complete') {
@@ -283,6 +295,36 @@ function createServer(store) {
         if (call.status === 'charged') return sendJson(res, 200, { ok: true, alreadyCharged: true, call });
         chargeCall(u, call, call.to || body.to, seconds);
         return sendJson(res, 200, { ok: true, call, balancePaisa: u.balancePaisa, pack: u.pack });
+      }
+      /* Browser SIP.js config (real WebRTC calls via FreeSWITCH) */
+      if (method === 'GET' && pathname === '/api/calls/sip-config') {
+        const u = requireAuth(req, res); if (!u) return;
+        return sendJson(res, 200, providers.sipClientConfig(u));
+      }
+      /* FreeSWITCH CDR webhook — the media server (chat-pay/freeswitch/cdr-watcher.js)
+         POSTs this after hangup with HMAC header x-signature (FREESWITCH_WEBHOOK_SECRET).
+         Billing happens HERE from server rates; the FS/watcher never sets amounts. */
+      if (method === 'POST' && pathname === '/api/calls/cdr') {
+        const sig = req.headers['x-signature'] || body.signature;
+        if (!providers.verifyWebhookSignature('freeswitch', rawBody, sig)) return err(res, 401, 'invalid_signature', 'Invalid webhook signature');
+        const seconds = Math.max(0, Math.min(7200, Math.floor(Number(body.seconds) || 0)));
+        let call = body.callId ? db.calls.find(c => c.id === body.callId) : null;
+        if (body.callId && !call) return err(res, 404, 'call_not_found', 'Call not found');
+        let user;
+        if (!call) { // fallback: watcher only knows the SIP extension (1000+n -> un)
+          const uid = providers.userIdForExtension(body.extension);
+          user = uid ? store.userById(uid) : null;
+          if (!user) return err(res, 404, 'user_not_found', 'No user for extension/callId');
+          call = { id: 'call_' + store.nextId('call'), userId: user.id, to: body.to || '', seconds: 0, chargePaisa: 0, status: 'pending', provider: 'freeswitch', createdAt: nowIso() };
+          db.calls.push(call);
+        } else {
+          user = store.userById(call.userId);
+          if (!user) return err(res, 404, 'user_not_found', 'Call owner not found');
+        }
+        if (call.status === 'charged') return sendJson(res, 200, { ok: true, alreadyCharged: true, call });
+        call.provider = 'freeswitch'; if (body.fsUuid) call.fsUuid = body.fsUuid;
+        chargeCall(user, call, body.to || call.to, seconds);
+        return sendJson(res, 200, { ok: true, credited: true, call, balancePaisa: user.balancePaisa });
       }
       const callWebhook = pathname.match(/^\/api\/calls\/webhook\/(\w+)$/);
       if (method === 'POST' && callWebhook) {

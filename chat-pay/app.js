@@ -233,6 +233,15 @@ function startCall(number){
   $('#callTimer').textContent = '00:00'; $('#callCost').textContent = fmt(0);
   $('#callSub').textContent = 'Connecting…';
   $('#callScreen').classList.remove('hidden');
+  /* Real SIP call (FreeSWITCH WebRTC) when explicitly enabled — see sip-call.js.
+     Demo simulation below still runs as UI timer fallback; CDR billing is server-side. */
+  if(window.ChatPaySip && window.ChatPaySip.enabled()){
+    window.ChatPaySip.start(number, {
+      onConnected: ()=>{ if(calling) $('#callSub').textContent = 'Connected · HD voice (real SIP)'; },
+      onEnded: ()=>{ if(calling) endCall(true); },
+      onFailed: (e)=>{ if(calling) toast('Real SIP failed — demo mode: ' + e.message); }
+    });
+  }
   setTimeout(()=>{ if(calling) $('#callSub').textContent = 'Connected · HD voice'; }, 1400);
   clearInterval(callTimer);
   callTimer = setInterval(()=>{

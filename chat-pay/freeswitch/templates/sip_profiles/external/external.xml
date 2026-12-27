@@ -1,0 +1,18 @@
+<!-- Carrier-facing profile (port 5080). Inbound calls from the carrier land
+     in context "public" and are rejected by stock dialplan — outbound only. -->
+<profile name="external">
+  <settings>
+    <param name="debug" value="0"/>
+    <param name="sip-port" value="5080"/>
+    <param name="dialplan" value="XML"/>
+    <param name="context" value="public"/>
+    <param name="ext-rtp-ip" value="$${local_ip_v4}"/>
+    <param name="ext-sip-ip" value="$${local_ip_v4}"/>
+    <param name="inbound-codec-prefs" value="PCMU,PCMA,G729,OPUS"/>
+    <param name="outbound-codec-prefs" value="PCMU,PCMA,G729,OPUS"/>
+    <param name="rtp-timer-name" value="soft"/>
+  </settings>
+  <gateways>
+    <X-PRE-PROCESS cmd="include" data="sip_profiles/external/gateways/chatpay-carrier.xml"/>
+  </gateways>
+</profile>

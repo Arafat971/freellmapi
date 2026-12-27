@@ -78,15 +78,24 @@ call site is marked in `src/providers.js#sendSms` (Twilio Messages API) —
 fill it in with your account; dev mode already logs/returns the code.
 
 ### 3. Real calls (browser → phone number)
-- **Twilio Voice (recommended start):** create API Key (SID+secret), Account
-  SID, and a TwiML App SID whose Voice URL returns TwiML dialling out via
-  your caller number / SIP trunk. Fill `TWILIO_*` in `.env`. The browser
-  dialer then uses `@twilio/voice-sdk` with the token from
-  `POST /api/calls/session`; billing completes via `/api/calls/webhook/twilio`
-  (provider-reported seconds → server charge).
-- **Vonage** (`VONAGE_API_KEY/SECRET`) or a **SIP trunk** for Bangladesh
-  termination (`SIP_TRUNK_*`): adapters are status-only stubs in
-  `providers.js` — implement token/INVITE creation there per carrier docs.
+- **Wholesale SIP + FreeSWITCH (implemented, recommended for BD rates):**
+  self-hosted media server in [`../freeswitch/`](../freeswitch/) (Docker
+  FreeSWITCH + carrier gateway + signed CDR watcher). Set
+  `FREESWITCH_WSS_URL`, `SIP_DOMAIN`, `SIP_CARRIER_HOST`,
+  `FREESWITCH_EXTENSION_PASSWORD`, `FREESWITCH_WEBHOOK_SECRET`; the browser
+  gets its SIP.js config from `GET /api/calls/sip-config`, the session from
+  `POST /api/calls/session` (balance-checked, `maxSeconds` cap), and billing
+  lands server-side via `POST /api/calls/cdr`. Full Bengali setup guide:
+  [`../freeswitch/README.md`](../freeswitch/README.md).
+- **Twilio Voice:** create API Key (SID+secret), Account SID, and a TwiML App
+  SID whose Voice URL returns TwiML dialling out via your caller number / SIP
+  trunk. Fill `TWILIO_*` in `.env`. The browser dialer then uses
+  `@twilio/voice-sdk` with the token from `POST /api/calls/session`; billing
+  completes via `/api/calls/webhook/twilio` (provider-reported seconds →
+  server charge). Note Twilio's BD termination list price (~$0.06/min) is far
+  above the ৳1.30/min selling price — use it for app-to-app/tests, wholesale
+  SIP for BD PSTN.
+- **Vonage** (`VONAGE_API_KEY/SECRET`): status-only stub in `providers.js`.
 - Caller-ID / DID numbers in Bangladesh need a licensed termination partner;
   the TwiML/SIP leg is where that number is presented.
 

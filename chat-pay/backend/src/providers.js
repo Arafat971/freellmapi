@@ -16,6 +16,42 @@ const crypto = require('crypto');
 const env = k => (process.env[k] || '').trim();
 const isDev = () => process.env.NODE_ENV !== 'production';
 
+/** FreeSWITCH+wholesale-SIP is usable when the browser WSS endpoint, SIP
+ *  domain, carrier trunk and the shared extension password are all set. */
+function freeswitchSipConfigured() {
+  return !!(env('FREESWITCH_WSS_URL') && env('SIP_DOMAIN') && env('SIP_CARRIER_HOST') && env('FREESWITCH_EXTENSION_PASSWORD'));
+}
+
+/** Deterministic SIP extension per user (u123 -> 1123) — no DB column needed.
+ *  Reverse lookup (cdr-watcher reports the extension) uses the same function. */
+function sipExtensionFor(userId) {
+  const n = parseInt(String(userId || '').replace(/\D/g, ''), 10);
+  if (!Number.isFinite(n)) return null;
+  return String(1000 + (n % 9000));
+}
+function userIdForExtension(extension) {
+  const n = parseInt(String(extension || ''), 10);
+  if (!Number.isFinite(n) || n < 1000 || n > 9999) return null;
+  return 'u' + (n - 1000);
+}
+
+/** Browser SIP.js client config for one signed-in user. The extension
+ *  password is the FreeSWITCH pool password (FREESWITCH_EXTENSION_PASSWORD);
+ *  never expose carrier credentials here — those stay on the FS server. */
+function sipClientConfig(user) {
+  const configured = freeswitchSipConfigured();
+  return {
+    configured,
+    mode: configured ? 'freeswitch-webrtc' : 'demo',
+    wssUrl: env('FREESWITCH_WSS_URL') || null,
+    domain: env('SIP_DOMAIN') || null,
+    extension: user ? sipExtensionFor(user.id) : null,
+    password: configured ? env('FREESWITCH_EXTENSION_PASSWORD') : null,
+    missing: ['FREESWITCH_WSS_URL', 'SIP_DOMAIN', 'SIP_CARRIER_HOST', 'FREESWITCH_EXTENSION_PASSWORD']
+      .filter(k => !env(k)),
+  };
+}
+
 function providerStatus() {
   return {
     calling: {
@@ -25,6 +61,16 @@ function providerStatus() {
       },
       vonage: { configured: !!(env('VONAGE_API_KEY') && env('VONAGE_API_SECRET')) },
       sipTrunk: { configured: !!env('SIP_TRUNK_URI') },
+      // Wholesale SIP carrier + self-hosted FreeSWITCH media server (see chat-pay/freeswitch/).
+      // The browser talks WebRTC (WSS) to FreeSWITCH; FreeSWITCH bridges to the
+      // carrier gateway (e.g. IDT/PacketExchange BD termination). Billing is
+      // server-side via the signed CDR webhook below.
+      freeswitchSip: {
+        configured: freeswitchSipConfigured(),
+        missing: ['FREESWITCH_WSS_URL', 'SIP_DOMAIN', 'SIP_CARRIER_HOST', 'FREESWITCH_EXTENSION_PASSWORD']
+          .filter(k => !env(k)),
+        carrier: env('SIP_CARRIER_HOST') || null,
+      },
     },
     payments: {
       sslcommerz: { configured: !!(env('SSLCOMMERZ_STORE_ID') && env('SSLCOMMERZ_STORE_PASSWD')) },
@@ -106,6 +152,7 @@ const WEBHOOK_SECRETS = {
   bkash: () => env('BKASH_WEBHOOK_SECRET') || (isDev() ? 'demo-secret' : ''),
   nagad: () => env('NAGAD_WEBHOOK_SECRET') || (isDev() ? 'demo-secret' : ''),
   twilio: () => env('TWILIO_AUTH_TOKEN') || (isDev() ? 'demo-secret' : ''),
+  freeswitch: () => env('FREESWITCH_WEBHOOK_SECRET') || (isDev() ? 'demo-secret' : ''),
   mock: () => env('MOCK_WEBHOOK_SECRET') || (isDev() ? 'demo-secret' : ''),
 };
 
@@ -135,4 +182,4 @@ async function sendPush(subscription, payload) {
   }
 }
 
-module.exports = { providerStatus, sendSms, twilioVoiceToken, createCheckout, verifyWebhookSignature, sendPush, isDev };
+module.exports = { providerStatus, sendSms, twilioVoiceToken, createCheckout, verifyWebhookSignature, sendPush, isDev, freeswitchSipConfigured, sipExtensionFor, userIdForExtension, sipClientConfig };
