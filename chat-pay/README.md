@@ -65,9 +65,13 @@ recharge + signature-verified idempotent payment webhooks
 (mock/SSLCommerz/bKash/Nagad adapters), call sessions with Twilio Voice
 tokens, agent dashboard/cash-out API, Web Push subscriptions, and a working
 admin panel at `/admin` (rates, users, balance adjustments). It has zero
-required dependencies and a 9-test `npm test` suite. The static site above
-still runs standalone in demo mode until provider credentials are added —
-see `backend/.env.example` and `backend/README.md` for the go-live checklist.
+required dependencies and an 11-test `npm test` suite. The database can be
+the JSON file store **or Supabase Postgres** — the "chat-pay" Supabase
+project already has the tables and seed rates/packages
+(`backend/supabase/schema.sql`); set `SUPABASE_URL` +
+`SUPABASE_SERVICE_ROLE_KEY` in `backend/.env` to switch (see
+`backend/README.md`). The static site above still runs standalone in demo
+mode until provider credentials are added.
 
 ## Run locally
 

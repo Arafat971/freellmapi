@@ -150,7 +150,7 @@ function createServer(store) {
 
     try {
       /* ---- public ---- */
-      if (method === 'GET' && pathname === '/health') return sendJson(res, 200, { ok: true, service: 'chatpay-api', time: nowIso() });
+      if (method === 'GET' && pathname === '/health') return sendJson(res, 200, { ok: true, service: 'chatpay-api', store: store.mode || 'unknown', time: nowIso() });
       if (method === 'GET' && pathname === '/') return sendJson(res, 200, { name: 'CHAT-Pay API', status: 'ok', providers: providers.providerStatus(), endpoints: ['/api/auth/request-otp', '/api/auth/verify-otp', '/api/me', '/api/wallet', '/api/wallet/recharge', '/api/rates', '/api/packages', '/api/calls/session', '/api/calls/complete', '/api/agent/dashboard', '/admin'] });
       if (method === 'GET' && pathname === '/admin') {
         const file = path.join(__dirname, '..', 'public', 'admin.html');
@@ -428,14 +428,26 @@ function createServer(store) {
 }
 
 if (require.main === module) {
-  const port = Number(process.env.PORT || 4100);
-  const dbPath = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : path.join(__dirname, '..', 'data', 'db.json');
-  const store = new Store(dbPath);
-  createServer(store).listen(port, '0.0.0.0', () => {
-    console.log(`CHAT-Pay API listening on http://0.0.0.0:${port}`);
-    console.log(`Admin panel: http://localhost:${port}/admin`);
-    console.log('Providers:', JSON.stringify(providers.providerStatus()));
-  });
+  (async () => {
+    const port = Number(process.env.PORT || 4100);
+    const supabaseUrl = (process.env.SUPABASE_URL || '').trim();
+    const supabaseKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '').trim();
+    let store;
+    if (supabaseUrl && supabaseKey) {
+      const { SupabaseStore } = require('./store-supabase');
+      store = await SupabaseStore.create({ url: supabaseUrl, key: supabaseKey });
+      console.log(`Store: Supabase (${supabaseUrl})`);
+    } else {
+      const dbPath = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : path.join(__dirname, '..', 'data', 'db.json');
+      store = new Store(dbPath);
+      console.log(`Store: JSON file (${dbPath}) — set SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY to use Supabase`);
+    }
+    createServer(store).listen(port, '0.0.0.0', () => {
+      console.log(`CHAT-Pay API listening on http://0.0.0.0:${port}`);
+      console.log(`Admin panel: http://localhost:${port}/admin`);
+      console.log('Providers:', JSON.stringify(providers.providerStatus()));
+    });
+  })().catch(e => { console.error('Failed to start CHAT-Pay API:', e.message); process.exit(1); });
 }
 
 module.exports = { createServer };

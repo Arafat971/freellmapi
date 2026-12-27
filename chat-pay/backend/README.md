@@ -50,13 +50,27 @@ real API. Provider configuration status is shown on the same page.
 Nothing here fakes a live provider: endpoints report `configured: false`
 with the exact env vars that are missing until you add real credentials.
 
-### 1. Database (server-side wallet)
-Default store is one JSON file (`src/store.js`, path via `DB_PATH`) — fine
-for one node/dev. For production, replace that file's internals with
-Postgres/Supabase (the only persistence layer) or set `DATABASE_URL` and
-adapt. **Supabase note:** the Supabase app is connected to this conversation
-but currently turned off — turn it on, create the project/tables, and this
-backend can be pointed at it.
+### 1. Database (server-side wallet) — Supabase ready ✅
+The Supabase project **"chat-pay"** (`yeympzoyaukrpzlvvndk`, us-east-1)
+already has the tables (`chatpay_users`, `chatpay_otps`, `chatpay_payments`,
+`chatpay_calls`, `chatpay_rates`, `chatpay_packages`, `chatpay_counters`),
+created from [`supabase/schema.sql`](supabase/schema.sql) and seeded with
+14 rates / 7 packages. The backend switches automatically:
+
+```bash
+# in backend/.env (server-side only — NEVER share the service_role key in chat)
+SUPABASE_URL=https://yeympzoyaukrpzlvvndk.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=<Dashboard → Project Settings → API → service_role secret>
+```
+
+With those set, `npm start` logs `Store: Supabase (...)` and all wallet data
+lives in Postgres (`src/store-supabase.js`, PostgREST adapter, queued
+snapshots). Without them it falls back to the JSON file store
+(`src/store.js`, `DB_PATH`) — same interface, used by the test suite.
+`SUPABASE_ANON_KEY` (publishable) also works with the current permissive
+policies; tighten the policies in `schema.sql` before exposing tables to
+browsers directly. Health check reports the active store: `GET /health` →
+`"store": "supabase" | "json-file"`.
 
 ### 2. SMS OTP
 Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_SMS_FROM`. The send

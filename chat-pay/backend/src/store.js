@@ -79,6 +79,7 @@ function defaultDb() {
 
 class Store {
   constructor(file) {
+    this.mode = 'json-file';
     this.file = file;
     this.data = defaultDb();
     if (file && fs.existsSync(file)) {
@@ -108,4 +109,4 @@ class Store {
   userById(id) { return this.data.users.find(u => u.id === id); }
 }
 
-module.exports = { Store, seedAgent, taka };
+module.exports = { Store, seedAgent, seedRates, seedPackages, defaultDb, taka };
