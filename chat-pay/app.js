@@ -86,6 +86,35 @@ function loadState(){
   if(typeof S.adsWatched !== 'number') S.adsWatched = 0;
   if(typeof S.refClaimedAmt !== 'number') S.refClaimedAmt = S.referralClaimed ? 10 : 0;
   if(S.user && S.user.photo === undefined) S.user.photo = null;
+  if(!S.agent){
+    S.agent = {
+      joined:false, code:null, name:'', area:'', businessBalance:180,
+      customers:[
+        {name:'Rahim Uddin', phone:'+966501234567', area:'Jeddah, Saudi Arabia', joined:'Jan 2026', recharge:2450, earned:245, last:'Today'},
+        {name:'Fatema Khatun', phone:'01712345678', area:'Dhaka, Bangladesh', joined:'Feb 2026', recharge:1800, earned:180, last:'Yesterday'},
+        {name:'Jasim Uddin', phone:'+966553344556', area:'Riyadh, Saudi Arabia', joined:'Jan 2026', recharge:3200, earned:320, last:'Today'},
+        {name:'Sumon Ali', phone:'01898765432', area:'Chattogram, Bangladesh', joined:'Mar 2026', recharge:1200, earned:120, last:'Yesterday'},
+        {name:'Sharmin Akter', phone:'01987654321', area:'Sylhet, Bangladesh', joined:'Apr 2026', recharge:850, earned:85, last:'3 days ago'},
+        {name:'Mamun Hossain', phone:'+971506677889', area:'Dubai, UAE', joined:'Feb 2026', recharge:1500, earned:150, last:'2 days ago'},
+      ],
+      subs:[
+        {name:'Karim Store', phone:'+966544332211', area:'Jeddah, Saudi Arabia', code:'CPSUB-2211', joined:'Mar 2026', recharge:5400, youEarned:162, customers:14, status:'Active'},
+        {name:'Rina Telecom', phone:'01733445566', area:'Chattogram, Bangladesh', code:'CPSUB-5566', joined:'Apr 2026', recharge:3100, youEarned:93, customers:9, status:'Active'},
+        {name:'Hasan Agent', phone:'+971521112233', area:'Dubai, UAE', code:'CPSUB-2233', joined:'May 2026', recharge:7600, youEarned:228, customers:21, status:'Active'},
+      ],
+      ledger:[
+        {label:'Rahim Uddin recharge ৳500 · C 10%', amt:50, when:'Today'},
+        {label:'Jasim Uddin recharge ৳300 · A 15%', amt:45, when:'Today'},
+        {label:'Karim Store sub-recharge · D 3%', amt:30, when:'Today'},
+        {label:'Fatema Khatun recharge ৳400 · C 10%', amt:40, when:'Yesterday'},
+        {label:'Sumon Ali recharge ৳250 · C 10%', amt:25, when:'Yesterday'},
+        {label:'Mamun Hossain recharge ৳200 · A 15%', amt:30, when:'2 days ago'},
+      ],
+      cashouts:[
+        {amt:500, method:'bKash', number:'01712-345678', when:'Last month', status:'Paid ✅'},
+      ],
+    };
+  }
   if(!S._voiceSeeded){
     const ma = S.chats.find(c=>c.id==='ma');
     if(ma && !ma.msgs.some(m=>m.voice)) ma.msgs.push({from:'them', voice:12, t:'10:28 AM'});
@@ -274,7 +303,21 @@ $('#subBack')?.addEventListener('click', closeSub);
 $('#bellBtn')?.addEventListener('click', ()=>openSub('notifications'));
 $('#tutorialBanner')?.addEventListener('click', ()=>openTutorial('account'));
 $('#moreTutorialBtn')?.addEventListener('click', ()=>openTutorial('account'));
-$('#moreAgentBtn')?.addEventListener('click', ()=>{ document.getElementById('agent').scrollIntoView({behavior:'smooth'}); toast('🧑‍💼 Agent panel — commission & application below'); });
+$('#moreAgentBtn')?.addEventListener('click', ()=>openSub('agentdash'));
+$('#openAgentDashBtn')?.addEventListener('click', ()=>{ document.getElementById('app').scrollIntoView({behavior:'smooth'}); setTimeout(()=>openSub('agentdash'), 350); });
+function joinAgent(name, phone, area){
+  S.agent.joined = true;
+  S.agent.name = name || S.agent.name || 'Agent';
+  S.agent.area = area || S.agent.area || '';
+  if(!S.agent.code) S.agent.code = 'CPAGT-' + (String(phone||'').replace(/\D/g,'').slice(-4) || '1000');
+  save();
+}
+function agentTotals(){
+  const custEarned = S.agent.customers.reduce((a,c)=>a+(c.earned||0),0);
+  const subEarned = S.agent.subs.reduce((a,c)=>a+(c.youEarned||0),0);
+  const today = S.agent.ledger.filter(l=>l.when==='Today').reduce((a,l)=>a+l.amt,0);
+  return {custEarned, subEarned, total:custEarned+subEarned, today};
+}
 $$('[data-sub]').forEach(b=>b.addEventListener('click', ()=>openSub(b.dataset.sub)));
 
 function subCard(inner){ return `<div class="sub-card">${inner}</div>`; }
@@ -493,6 +536,107 @@ function renderSub(){
     } else {
       body.innerHTML = subCard(`<h4>👤 আপনি এখনো সাইন ইন করেননি</h4><p>সাইন ইন করলে ৳10 ওয়েলকাম ব্যালেন্স ও আপনার ওয়ালেট সেভ থাকবে।</p><button class="sub-btn" id="pfSignin">Sign in / Register</button>`);
       $('#pfSignin').onclick = ()=>{ closeSub(); setAuthMode('register'); $('#authOverlay').classList.remove('hidden'); };
+    }
+  }
+  else if(subName==='agentdash'){
+    title.textContent = 'Agent Dashboard';
+    const A = S.agent;
+    if(!A.joined){
+      body.innerHTML = subCard(`<h4>🧑‍💼 এজেন্ট হতে আবেদন করুন</h4>
+        <p>কোনো ইনভেস্ট/জামানত লাগবে না। আবেদন করলেই ড্যাশবোর্ডে কাস্টমার, কমিশন ও সাব-এজেন্ট প্যানেল পাবেন (demo data সহ)।</p>
+        <form id="dashJoinForm">
+          <label>আপনার নাম<input id="djName" required placeholder="Full name" value="${(S.user?.name||'').replace(/"/g,'&quot;')}"></label>
+          <label>মোবাইল নম্বর<input id="djPhone" required placeholder="01XXXXXXXXX" inputmode="tel" value="${(S.user?.phone||'').replace(/"/g,'&quot;')}"></label>
+          <label>এলাকা / দেশ<input id="djArea" required placeholder="e.g. Jeddah, Saudi Arabia"></label>
+          <button class="sub-btn" type="submit">🚀 Agent হিসেবে যোগ দিন (Free)</button>
+        </form>`)
+        + subCard(`<h4>💰 কমিশন হার</h4><p>A) নিজের কাস্টমারকে রিচার্জ — <b>15%</b><br>C) কাস্টমার নিজে বিকাশ/নগদে রিচার্জ — <b>10%</b><br>B) অন্য এজেন্ট রিচার্জ দিলে মালিক হিসেবে — <b>5%</b><br>D) সাব-এজেন্টের রিচার্জে আজীবন — <b>3%</b></p>`);
+      $('#dashJoinForm').onsubmit = e=>{
+        e.preventDefault();
+        joinAgent($('#djName').value.trim(), $('#djPhone').value.trim(), $('#djArea').value.trim());
+        toast(`🎉 স্বাগতম <b>${S.agent.name}</b>! আপনার Agent Code: <b>${S.agent.code}</b>`);
+        renderSub();
+      };
+    } else {
+      const T = agentTotals();
+      const withdrawn = Math.max(0, T.total - A.businessBalance);
+      body.innerHTML = `
+        ${subCard(`<div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap"><div class="avatar" style="background:#e8fff1">${A.name.slice(0,2).toUpperCase()}</div>
+          <div style="flex:1;min-width:140px"><b>${A.name}</b><small style="display:block;color:var(--muted)">${A.area} · Agent ✅</small></div>
+          <button class="agent-code" id="agentCopyCode" title="Copy code">${A.code} ⧉</button></div>`)}
+        <div class="dash-stats">
+          <div class="dash-stat highlight"><b>${fmt(T.today)}</b><small>Today's commission · আজকের</small></div>
+          <div class="dash-stat"><b>${fmt(T.total)}</b><small>Total commission · মোট আয়</small></div>
+          <div class="dash-stat"><b>${fmt(A.businessBalance)}</b><small>Business wallet · Cash Out-এর জন্য</small></div>
+          <div class="dash-stat"><b>${A.customers.length} 👥 · ${A.subs.length} 🧑‍💼</b><small>Customers · Sub-agents</small></div>
+        </div>
+        ${subCard(`<h4>💳 Business Wallet Cash Out</h4><p>সর্বনিম্ন ৳100 হলেই বিকাশ/নগদ/রকেটে ক্যাশআউট। Available: <b>${fmt(A.businessBalance)}</b> · Already withdrawn: ${fmt(withdrawn)}</p>
+          <form id="agentCashoutForm">
+            <label>Amount (৳)<input id="acAmount" type="number" min="100" placeholder="e.g. ${Math.max(100,Math.floor(A.businessBalance))}" required></label>
+            <label>Method<select id="acMethod"><option>bKash</option><option>Nagad</option><option>Rocket</option></select></label>
+            <label>Number<input id="acNumber" placeholder="01XXXXXXXXX" required></label>
+            <label>Txn PIN<input id="acPin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" required></label>
+            <button class="sub-btn" type="submit">💸 Cash Out Request</button>
+          </form>
+          ${A.cashouts.length?`<ul style="list-style:none;margin-top:.7rem">${A.cashouts.map(c=>`<li class="cashout-history" style="display:flex;justify-content:space-between;border-top:1px solid #e2f2e8;padding:.5rem 0;font-size:.88rem"><span>${c.method} · ${c.number}<small style="display:block;color:var(--muted)">${c.when} · ${c.status}</small></span><b>−${fmt(c.amt)}</b></li>`).join('')}</ul>`:''}
+          <p class="muted small" style="margin-top:.5rem">PIN না সেট করা থাকলে More → Txn PIN থেকে সেট করুন (demo: 1234)।</p>`)}
+        ${subCard(`<h4>🕐 Recent commissions · সাম্প্রতিক কমিশন</h4>
+          ${A.ledger.map(l=>`<div style="display:flex;justify-content:space-between;gap:.5rem;border-top:1px solid #e2f2e8;padding:.5rem 0;font-size:.9rem"><span>${l.label}<small style="display:block;color:var(--muted)">${l.when}</small></span><b style="color:var(--dark)">+${fmt(l.amt)}</b></div>`).join('')}`)}
+        <h4 style="color:#fff;margin:.4rem 0 .5rem">👥 My Customers (${A.customers.length}) · তোমার কাস্টমার</h4>
+        <div id="agentCustomers">
+          ${A.customers.map((c,i)=>`<div class="agent-item"><div class="avatar" style="background:#e8fff1;width:46px;height:46px;font-size:.95rem">${c.name.slice(0,2).toUpperCase()}</div>
+            <span class="grow"><b>${c.name}</b><small>${c.phone} · ${c.area}</small><small>Joined ${c.joined} · Last recharge: ${c.last} · Total recharge ${fmt(c.recharge)}</small></span>
+            <span style="text-align:right"><span class="earn">+${fmt(c.earned)}</span><small style="display:block;color:var(--muted)">earned</small>
+            <button class="call-mini-btn" style="margin-top:.3rem;margin-left:auto" data-agent-call="${c.phone}" title="Call customer">📞</button></span></div>`).join('')}
+        </div>
+        ${subCard(`<h4>➕ নতুন কাস্টমার যোগ করুন</h4>
+          <form id="addCustomerForm" class="sub-form">
+            <input id="ncName" required placeholder="Customer name">
+            <input id="ncPhone" required placeholder="Mobile number (01... / +966...)">
+            <input id="ncArea" placeholder="Area / Country (e.g. Jeddah)">
+            <button type="submit">👥 Add Customer</button>
+          </form>`)}
+        <h4 style="color:#fff;margin:.4rem 0 .5rem">🧑‍💼 Sub-Agents / Resellers (${A.subs.length}) · সাব-এজেন্ট</h4>
+        <div id="agentSubs">
+          ${A.subs.map(s=>`<div class="agent-item"><div class="avatar" style="background:#fff3d6;width:46px;height:46px;font-size:.95rem;color:#7a5b00">${s.name.slice(0,2).toUpperCase()}</div>
+            <span class="grow"><b>${s.name}</b><small>${s.area} · Code ${s.code}</small><small>Joined ${s.joined} · ${s.customers} customers · Recharge ${fmt(s.recharge)}</small></span>
+            <span style="text-align:right"><span class="earn">+${fmt(s.youEarned)}</span><small style="display:block;color:var(--muted)">you earned (3%)</small><small style="color:var(--dark);font-weight:700">${s.status}</small></span></div>`).join('')}
+        </div>
+        ${subCard(`<h4>➕ নতুন সাব-এজেন্ট (Reseller) যোগ করুন</h4><p>তার যোগ্য রিচার্জে আপনি আজীবন <b>3%</b> পাবেন।</p>
+          <form id="addSubForm" class="sub-form">
+            <input id="nsName" required placeholder="Sub-agent shop/name">
+            <input id="nsPhone" required placeholder="Mobile number">
+            <input id="nsArea" placeholder="Area / Country">
+            <button type="submit">🧑‍💼 Add Sub-Agent</button>
+          </form>`)}`;
+      const cc = $('#agentCopyCode');
+      if(cc) cc.onclick = ()=>copyText(A.code, 'Agent code copied ✅');
+      body.querySelectorAll('[data-agent-call]').forEach(b=>b.onclick=()=>callNumberRaw(b.dataset.agentCall));
+      $('#addCustomerForm').onsubmit = e=>{
+        e.preventDefault();
+        A.customers.unshift({name:$('#ncName').value.trim(), phone:$('#ncPhone').value.trim(), area:$('#ncArea').value.trim()||'—', joined:'Just now', recharge:0, earned:0, last:'—'});
+        save(); toast(`👥 <b>${A.customers[0].name}</b> কাস্টমার হিসেবে যোগ হয়েছে!`); renderSub();
+      };
+      $('#addSubForm').onsubmit = e=>{
+        e.preventDefault();
+        const nm = $('#nsName').value.trim(), ph = $('#nsPhone').value.trim();
+        const code = 'CPSUB-' + (ph.replace(/\D/g,'').slice(-4) || Math.floor(1000+Math.random()*9000));
+        A.subs.unshift({name:nm, phone:ph, area:$('#nsArea').value.trim()||'—', code, joined:'Just now', recharge:0, youEarned:0, customers:0, status:'Active'});
+        save(); toast(`🧑‍💼 Sub-agent <b>${nm}</b> added · Code ${code}`); renderSub();
+      };
+      $('#agentCashoutForm').onsubmit = e=>{
+        e.preventDefault();
+        const amt = parseFloat($('#acAmount').value), method = $('#acMethod').value, num = $('#acNumber').value.trim();
+        if(!S.txnPin){ toast('🔑 আগে Txn PIN সেট করুন — More → Txn PIN (demo: 1234)'); openSub('txnpin'); return; }
+        if($('#acPin').value !== S.txnPin){ toast('❌ ভুল Txn PIN'); return; }
+        if(!(amt>=100)){ toast('সর্বনিম্ন Cash Out ৳100'); return; }
+        if(amt > A.businessBalance){ toast(`Business wallet-এ ${fmt(A.businessBalance)} আছে — এর বেশি Cash Out করা যাবে না`); return; }
+        A.businessBalance = +(A.businessBalance - amt).toFixed(2);
+        A.cashouts.unshift({amt, method, number:num, when:'Just now', status:'Processing ⏳'});
+        save();
+        toast(`💸 Cash Out request sent! <b>${fmt(amt)}</b> via ${method} · Business balance ${fmt(A.businessBalance)}`);
+        renderSub();
+      };
     }
   }
   else if(subName==='notifications'){
@@ -942,8 +1086,9 @@ $('#applyAgentBtn').addEventListener('click', ()=>$('#agentOverlay').classList.r
 $('#agentForm').addEventListener('submit', e=>{
   e.preventDefault();
   const name = $('#agentName').value.trim();
+  joinAgent(name, $('#agentPhone').value.trim(), $('#agentArea').value.trim());
   $('#agentOverlay').classList.add('hidden'); e.target.reset();
-  toast(`✅ ধন্যবাদ <b>${name}</b>! আপনার এজেন্ট আবেদন জমা হয়েছে — আমাদের টিম যাচাই করে জানাবে।`);
+  toast(`✅ ধন্যবাদ <b>${name}</b>! Agent Code: <b>${S.agent.code}</b> — More → Agent Panel-এ ড্যাশবোর্ড খুলুন।`);
 });
 
 /* ---------- tutorials / modals ---------- */

@@ -370,6 +370,26 @@ table.compare td:nth-child(2){font-weight:700;color:var(--dark)}
 [dir="rtl"] .section,[dir="rtl"] .hero-copy{text-align:right}
 [dir="rtl"] .landing-faq summary{text-align:right}
 
+/* ---- agent dashboard ---- */
+.agent-dash-preview{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;background:#fff;border:2px solid #bfeccd;border-radius:24px;padding:1.4rem 1.6rem;margin-bottom:1.4rem;box-shadow:var(--shadow)}
+.agent-dash-preview>div{flex:1;min-width:260px}
+.agent-dash-preview p{color:var(--muted)}
+.dash-stats{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.9rem}
+.dash-stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:.8rem;text-align:center}
+.dash-stat b{display:block;font-size:1.15rem}
+.dash-stat small{color:#d6ffe2;font-size:.75rem}
+.dash-stat.highlight{background:var(--yellow);color:#20300a;border-color:var(--yellow)}
+.dash-stat.highlight small{color:#5a4a00}
+.agent-item{display:flex;align-items:center;gap:.6rem;background:#fff;color:var(--ink);border-radius:16px;padding:.75rem .85rem;margin-bottom:.55rem}
+.agent-item .grow{flex:1;min-width:0}
+.agent-item small{display:block;color:var(--muted);font-size:.78rem}
+.agent-item .earn{color:var(--dark);font-weight:900;white-space:nowrap}
+.agent-code{background:#e8fff1;border:1.5px dashed var(--green);color:var(--dark);font-weight:900;border-radius:10px;padding:.35rem .6rem;font-size:.85rem}
+.sub-form{display:grid;gap:.45rem;margin-top:.7rem}
+.sub-form input{border:2px solid #d9f5e3;border-radius:10px;padding:.55rem .75rem;width:100%}
+.sub-form button{background:var(--green);color:#fff;font-weight:900;border-radius:10px;padding:.6rem}
+.cashout-history li{display:flex;justify-content:space-between;gap:.5rem;padding:.55rem 0;border-top:1px solid #e2f2e8;font-size:.9rem}
+
 /* footer */
 footer{background:#062b15;color:#cfe9d6;text-align:center;padding:2.5rem 6vw 2rem}
 .footer-brand{display:flex;align-items:center;justify-content:center;gap:.6rem;font-size:1.5rem;color:#fff;margin-bottom:.6rem}

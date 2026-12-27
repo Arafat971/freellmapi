@@ -44,6 +44,11 @@ with chat + wallet built in.
   - **Landing FAQ** section + floating **live support chat** widget (121 bot)
 - **Agent program** (বাংলা) — commission calculator (A 15% / B 5% / C 10% / D 3%),
   application form, 4-step earning guide
+  - **Agent Dashboard** (phone: More → Agent Panel) — apply/join with agent
+    code, today's & total commission, customer list (+ add customer, call),
+    sub-agent/reseller list with 3% lifetime earnings (+ add sub-agent),
+    recent commission ledger, and **Business Wallet Cash Out** (min ৳100,
+    bKash/Nagad/Rocket, Txn PIN verified, separate from calling wallet)
 - **Auth** (demo, localStorage) — register gets ৳10 welcome balance
 - **Tutorials** — Bengali step-by-step guides, free 121 customer-care card
 - **EN / বাংলা toggle** for the main headlines
