@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHAT-Pay — Cheap International Calls to Bangladesh from ৳1.30/min</title>
+<meta name="description" content="CHAT-Pay: Low-cost international calling for Bangladeshis worldwide. HD calls from ৳1.30/min, free ৳10 welcome balance, chat, wallet and agent program.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="header">
+  <a class="brand" href="#top">
+    <img src="assets/logo.png" alt="CHAT-Pay logo" class="brand-logo">
+    <span class="brand-name">CHAT<span class="brand-pay">-Pay</span></span>
+  </a>
+  <nav class="nav" id="mainNav">
+    <a href="#app">Dialer</a>
+    <a href="#app" data-open-tab="chats">Chats</a>
+    <a href="#rates">Rates</a>
+    <a href="#wallet-sec">Wallet</a>
+    <a href="#agent">Agent</a>
+    <a href="#how">How it works</a>
+  </nav>
+  <div class="header-actions">
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button id="langEn" class="active">EN</button>
+      <button id="langBn">বাংলা</button>
+    </div>
+    <button class="btn btn-ghost hide-mobile" id="tutorialBtnTop">▶ ভিডিও টিউটোরিয়াল</button>
+    <span id="headerUser" class="header-user hidden"></span>
+    <button class="btn btn-green" id="authBtn">Sign in</button>
+    <button class="burger" id="burger" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero-copy">
+    <p class="eyebrow">● Trusted international calling for Bangladeshis abroad</p>
+    <h1 data-en="Cheap international calls to Bangladesh &amp; beyond"
+        data-bn="বাংলাদেশে ও বিশ্বজুড়ে সস্তায় আন্তর্জাতিক কল">Cheap international calls to Bangladesh &amp; beyond</h1>
+    <p class="hero-sub" data-en="Crystal-clear HD voice from ৳1.30/min. No subscription, no contract, no connection fees. Your family answers on their normal mobile — no internet needed on their side."
+       data-bn="৳১.৩০/মিনিট থেকে ঝকঝকে HD ভয়েস। কোনো সাবস্ক্রিপশন, কন্ট্রাক্ট বা কানেকশন ফি নেই। আপনার পরিবার তাদের সাধারণ মোবাইলেই উত্তর দেবে — তাদের ইন্টারনেট লাগবে না।">
+      Crystal-clear HD voice from ৳1.30/min. No subscription, no contract, no connection fees. Your family answers on their normal mobile — no internet needed on their side.</p>
+
+    <div class="hero-cta">
+      <button class="btn btn-yellow btn-lg" id="getFreeBtn" data-en="Get ৳10 free" data-bn="৳১০ ফ্রি নিন">Get ৳10 free</button>
+      <a class="btn btn-outline btn-lg" href="#agent" data-en="এজেন্ট হিসেবে আবেদন" data-bn="এজেন্ট হিসেবে আবেদন">এজেন্ট হিসেবে আবেদন</a>
+    </div>
+
+    <button class="care-card" id="careCard">
+      <span class="care-icon">🎧</span>
+      <span><strong data-en="Click here to talk to customer care" data-bn="কাস্টমার কেয়ারের সাথে কথা বলতে ক্লিক করুন">Click here to talk to customer care</strong><small>Free 121 call · no login needed · বাংলা &amp; English</small></span>
+      <span class="care-arrow">→</span>
+    </button>
+
+    <ul class="hero-ticks">
+      <li>✓ No contract</li><li>✓ Free app-to-app calls</li><li>✓ Free 121 customer care</li><li>✓ বাংলা &amp; English</li>
+    </ul>
+  </div>
+
+  <!-- ===== LIVE PHONE APP ===== -->
+  <div class="phone-wrap" id="app">
+    <div class="phone">
+      <div class="phone-notch"></div>
+
+      <!-- DIALER PANEL -->
+      <div class="panel active" id="panel-dialer">
+        <div class="app-top">
+          <div class="app-brand"><img src="assets/logo.png" alt=""> <b>CHAT-Pay</b></div>
+          <button class="wallet-chip" data-goto-tab="wallet">💳 <span class="bal">৳10.00</span></button>
+        </div>
+
+        <label class="country-row">
+          <select id="countrySelect" aria-label="Country"></select>
+        </label>
+
+        <div class="number-display">
+          <div id="dialNumber" class="dial-number">Enter number</div>
+          <div id="dialMeta" class="dial-meta">Grameenphone · ৳1.30/min</div>
+        </div>
+        <div class="rate-bar">
+          <div><small>Rate</small><b id="rateNow">৳1.30/min</b></div>
+          <div><small>Talk time</small><b id="talkTime">7 min</b></div>
+          <div><small>Balance</small><b class="bal green">৳10.00</b></div>
+        </div>
+
+        <div class="keypad" id="keypad"></div>
+
+        <div class="dial-actions">
+          <button class="icon-btn" id="backspaceBtn" title="Delete">⌫</button>
+          <button class="call-btn" id="callBtn" aria-label="Call">📞</button>
+          <button class="icon-btn" id="plusBtn" title="Add +">+</button>
+        </div>
+
+        <div class="recent">
+          <div class="recent-head"><b>Recent calls</b><span class="muted" id="recentCount"></span></div>
+          <ul id="recentList"></ul>
+        </div>
+      </div>
+
+      <!-- CHATS PANEL -->
+      <div class="panel" id="panel-chats">
+        <div class="app-top">
+          <div class="app-brand"><img src="assets/logo.png" alt=""> <b>Chats</b></div>
+          <span class="badge" id="unreadBadge">2 new</span>
+        </div>
+        <div id="chatListView">
+          <input class="search" id="chatSearch" type="search" placeholder="🔍 Search chats…">
+          <ul class="chat-list" id="chatList"></ul>
+        </div>
+        <div id="chatThreadView" class="hidden">
+          <div class="thread-head">
+            <button id="threadBack">←</button>
+            <div class="avatar" id="threadAvatar">মা</div>
+            <div><b id="threadName">মা</b><small id="threadStatus" class="online">● online</small></div>
+            <button class="mini-call" id="threadCall" title="Call">📞</button>
+          </div>
+          <div class="thread-msgs" id="threadMsgs"></div>
+          <form class="thread-input" id="threadForm">
+            <input id="threadText" placeholder="Message… লিখুন" autocomplete="off">
+            <button type="submit" aria-label="Send">➤</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- WALLET PANEL -->
+      <div class="panel" id="panel-wallet">
+        <div class="app-top">
+          <div class="app-brand"><img src="assets/logo.png" alt=""> <b>Wallet</b></div>
+          <span class="badge green-badge">Prepaid</span>
+        </div>
+        <div class="wallet-card">
+          <small>Calling balance · কলিং ব্যালেন্স</small>
+          <div class="wallet-amount bal">৳10.00</div>
+          <small id="walletMinutes">≈ 7 minutes to Bangladesh</small>
+        </div>
+        <b class="sec-title">Add money · টাকা যোগ করুন</b>
+        <div class="pay-grid">
+          <button class="pay-method bkash" data-method="bKash">bKash<b>বিকাশ</b></button>
+          <button class="pay-method nagad" data-method="Nagad">Nagad<b>নগদ</b></button>
+          <button class="pay-method rocket" data-method="Rocket">Rocket<b>রকেট</b></button>
+          <button class="pay-method agentcash" data-method="Agent">Agent Cash<b>এজেন্ট ক্যাশ</b></button>
+        </div>
+        <div class="amount-row" id="amountRow">
+          <button data-amt="100">৳100</button><button data-amt="200">৳200</button>
+          <button data-amt="500">৳500</button><button data-amt="1000">৳1000</button>
+        </div>
+        <b class="sec-title">Transactions · লেনদেন</b>
+        <ul class="tx-list" id="txList"></ul>
+      </div>
+
+      <!-- RATES PANEL -->
+      <div class="panel" id="panel-rates">
+        <div class="app-top">
+          <div class="app-brand"><img src="assets/logo.png" alt=""> <b>Calling rates</b></div>
+          <span class="badge green-badge">No connection fee</span>
+        </div>
+        <input class="search" id="rateSearchPhone" type="search" placeholder="🔍 Country search…">
+        <ul class="rate-list" id="rateListPhone"></ul>
+      </div>
+
+      <!-- IN-CALL OVERLAY -->
+      <div class="call-screen hidden" id="callScreen">
+        <div class="call-avatar" id="callAvatar">📱</div>
+        <div class="call-number" id="callNumber">+880 1XXX-XXXXXX</div>
+        <div class="call-sub" id="callSub">Connecting…</div>
+        <div class="call-timer" id="callTimer">00:00</div>
+        <div class="call-cost">Cost so far: <b id="callCost">৳0.00</b></div>
+        <div class="call-controls">
+          <button id="muteBtn">🎤<small>Mute</small></button>
+          <button id="speakerBtn">🔊<small>Speaker</small></button>
+          <button id="videoBtn">🎥<small>Hold</small></button>
+        </div>
+        <button class="end-btn" id="endCallBtn">📞</button>
+      </div>
+
+      <!-- BOTTOM NAV -->
+      <nav class="bottom-nav">
+        <button data-tab="dialer" class="active">📞<small>Dialer</small></button>
+        <button data-tab="chats">💬<small>Chats</small><span class="dot" id="chatDot"></span></button>
+        <button data-tab="wallet">💳<small>Wallet</small></button>
+        <button data-tab="rates">🌐<small>Rates</small></button>
+      </nav>
+    </div>
+    <p class="phone-hint">👆 Try it — type a number, press the green call button</p>
+  </div>
+</section>
+
+<!-- ============ STATS + MARQUEE ============ -->
+<section class="stats">
+  <div class="stat"><b>৳1.30</b><span>per minute from</span></div>
+  <div class="stat"><b>৳10</b><span>welcome balance</span></div>
+  <div class="stat"><b>15%</b><span>agent commission</span></div>
+  <div class="stat"><b>0</b><span>hidden fees</span></div>
+</section>
+<div class="marquee"><div class="marquee-track" id="marqueeTrack"></div></div>
+
+<!-- ============ FEATURES ============ -->
+<section class="section" id="features">
+  <p class="eyebrow center">Why CHAT-Pay</p>
+  <h2 data-en="Everything an international caller needs" data-bn="আন্তর্জাতিক কলারের যা যা দরকার">Everything an international caller needs</h2>
+  <div class="cards">
+    <article class="card"><span>📶</span><h3>HD premium routes</h3><p>Direct carrier routes to GP, Robi, Banglalink &amp; Teletalk for clear voice.</p></article>
+    <article class="card"><span>📱</span><h3>No app needed to receive</h3><p>Calls land on a normal mobile number — no data or WhatsApp required for your family.</p></article>
+    <article class="card"><span>⚡</span><h3>Instant rate &amp; talk time</h3><p>See the per-minute rate and remaining minutes the moment you type a number.</p></article>
+    <article class="card"><span>🔒</span><h3>Secure prepaid wallet</h3><p>You only spend what you load. Real-time billing, per second, on every call.</p></article>
+    <article class="card"><span>♾️</span><h3>Balance never expires</h3><p>Top up once and call whenever you want — from Saudi, UAE, Malaysia or anywhere.</p></article>
+    <article class="card"><span>💬</span><h3>Chat + call in one app</h3><p>Free app-to-app chat &amp; calls with your CHAT-Pay contacts, right beside the dialer.</p></article>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="section tint" id="how">
+  <p class="eyebrow center">How it works</p>
+  <h2 data-en="Start calling in three steps" data-bn="তিন ধাপে কল শুরু করুন">Start calling in three steps</h2>
+  <div class="steps">
+    <div class="step"><b>01</b><h3>Create a free account</h3><p>Register in under a minute and receive ৳10 welcome balance.</p></div>
+    <div class="step"><b>02</b><h3>Top up or earn</h3><p>Recharge via bKash, Nagad, Rocket or an agent — or earn from rewards.</p></div>
+    <div class="step"><b>03</b><h3>Call Bangladesh</h3><p>Dial 01… for the HD route or +880 for the standard route.</p></div>
+  </div>
+</section>
+
+<!-- ============ RATES TABLE ============ -->
+<section class="section" id="rates">
+  <p class="eyebrow center">Live rates · লাইভ রেট</p>
+  <h2>Calling rates for every country</h2>
+  <p class="section-sub">Search a country — the price depends only on where you call, never on where you call from.</p>
+  <input class="search wide" id="rateSearchPage" type="search" placeholder="🔍 Search country… e.g. Saudi, India, Malaysia">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Country</th><th>Code</th><th>Per minute</th><th>For ৳500 you get</th><th></th></tr></thead>
+    <tbody id="rateTableBody"></tbody>
+  </table></div>
+</section>
+
+<!-- ============ WALLET + AGENT ============ -->
+<section class="section tint" id="wallet-sec">
+  <div class="split">
+    <div>
+      <p class="eyebrow">Wallet &amp; history</p>
+      <h2>Your balance, recharges and every call charge in one place</h2>
+      <p>Top up with bKash, Nagad or Rocket in seconds. Every second of every call is billed transparently — open <a href="#app" data-open-tab="wallet">your wallet in the phone above</a> and try a demo recharge.</p>
+      <ul class="ticks">
+        <li>✓ Prepaid — spend only what you load</li>
+        <li>✓ Balance never expires</li>
+        <li>✓ Instant agent &amp; mobile-money recharge</li>
+      </ul>
+      <div class="mini-phones">
+        <div class="mini-phone"><small>💳 Wallet</small><b class="bal">৳10.00</b><span>+ ৳500 bKash</span><span>− ৳39.00 call to BD</span></div>
+        <div class="mini-phone"><small>🧾 Transactions</small><span>Welcome bonus +৳10</span><span>Recharge +৳500</span><span>Call 30:00 −৳39</span></div>
+      </div>
+    </div>
+
+    <div></div>
+  </div>
+</section>
+
+<section class="section" id="agent">
+  <p class="eyebrow center">এজেন্ট ও রিসেলার প্রোগ্রাম</p>
+  <h2>কোনো ইনভেস্ট লাগবে না। কোম্পানি ইনভেস্ট করবে, আপনি ব্যবসা করবেন।</h2>
+  <p class="section-sub">কোনো স্টক কিনতে, জামানত দিতে বা দোকান ভাড়া নিতে হবে না। কলিং নেটওয়ার্ক, অ্যাপ, ব্যালেন্স সিস্টেম ও সাপোর্ট—সব CHAT-Pay দেবে। আপনি শুধু কাস্টমার আনবেন, আর তারা যতবার রিচার্জ করবে ততবার কমিশন পাবেন।</p>
+  <div class="stats agent-stats">
+    <div class="stat"><b>৳0</b><span>রেজিস্ট্রেশন ফি</span></div>
+    <div class="stat"><b>৳0</b><span>জামানত বা স্টক</span></div>
+    <div class="stat"><b>সর্বোচ্চ ১৫%</b><span>প্রতি রিচার্জে কমিশন</span></div>
+    <div class="stat"><b>৳100</b><span>সর্বনিম্ন ক্যাশআউট</span></div>
+  </div>
+
+  <div class="calc">
+    <h3>💰 কমিশন ক্যালকুলেটর — নিজে হিসাব করুন</h3>
+    <div class="calc-row">
+      <label>রিচার্জের পরিমাণ (৳)
+        <input type="number" id="calcAmount" value="1000" min="10" step="10">
+      </label>
+      <label>কোন ক্ষেত্রে?
+        <select id="calcScenario">
+          <option value="A">A — নিজের কাস্টমারকে আপনি রিচার্জ দিলে (15%)</option>
+          <option value="B">B — অন্য এজেন্ট রিচার্জ দিলে, আপনি মালিক (5%)</option>
+          <option value="C">C — কাস্টমার নিজে রিচার্জ করলে, আপনি মালিক (10%)</option>
+          <option value="D">D — সাব-রিসেলার রেফার করলে (3%)</option>
+        </select>
+      </label>
+      <div class="calc-result"><small>আপনার কমিশন</small><b id="calcOut">৳150</b></div>
+    </div>
+    <button class="btn btn-green btn-lg" id="applyAgentBtn">এজেন্ট হিসেবে আবেদন করুন</button>
+  </div>
+
+  <div class="steps">
+    <div class="step"><b>1</b><h3>ফ্রি আবেদন করুন</h3><p>এজেন্ট ফর্ম পূরণ করুন। আমাদের টিম যাচাই করে অনুমোদন দেবে।</p></div>
+    <div class="step"><b>2</b><h3>কাস্টমার আনুন</h3><p>আপনার এলাকার মানুষকে অ্যাকাউন্ট খুলে কল শুরু করতে সাহায্য করুন।</p></div>
+    <div class="step"><b>3</b><h3>কাস্টমার রিচার্জ করে</h3><p>তারা বিকাশ/নগদ বা আপনার মাধ্যমে টাকা দেয়।</p></div>
+    <div class="step"><b>4</b><h3>আপনি আয় করেন</h3><p>কমিশন অটোমেটিক আপনার বিজনেস ওয়ালেটে জমা হয়।</p></div>
+  </div>
+</section>
+
+<!-- ============ COMPARE + TUTORIAL ============ -->
+<section class="section tint">
+  <div class="split">
+    <div>
+      <p class="eyebrow">Compare</p>
+      <h2>CHAT-Pay vs internet calling apps</h2>
+      <table class="compare">
+        <tr><th></th><th class="us">CHAT-Pay</th><th>Data apps</th></tr>
+        <tr><td>Receiver needs internet</td><td>✅ No</td><td>Yes</td></tr>
+        <tr><td>Works with basic phones</td><td>✅ Yes</td><td>No</td></tr>
+        <tr><td>Call quality on weak data</td><td>Stable carrier line</td><td>Drops &amp; echo</td></tr>
+        <tr><td>Earn money as agent</td><td>✅ Yes</td><td>No</td></tr>
+      </table>
+    </div>
+    <div class="tutorial-card">
+      <p class="eyebrow">সাহায্য দরকার?</p>
+      <h3>কোনো কিছু বুঝতে অসুবিধা হচ্ছে?</h3>
+      <p>ভিডিও টিউটোরিয়াল বাটনে চাপ দিন অথবা নিচের গাইডগুলো দেখুন — অ্যাকাউন্ট খোলা, রিচার্জ করা আর কল করা, সব বাংলায়।</p>
+      <button class="btn btn-green btn-lg" id="tutorialBtn">▶ ভিডিও টিউটোরিয়াল দেখুন</button>
+      <div class="tut-list">
+        <button data-tut="account">🎬 ১. অ্যাকাউন্ট কীভাবে খুলবেন</button>
+        <button data-tut="recharge">🎬 ২. বিকাশ/নগদ দিয়ে রিচার্জ</button>
+        <button data-tut="call">🎬 ৩. বাংলাদেশে কল করা</button>
+        <button data-tut="agent">🎬 ৪. এজেন্ট হিসেবে আয়</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-brand"><img src="assets/logo.png" alt="CHAT-Pay"><b>CHAT<span>-Pay</span></b></div>
+  <p>Low-Cost International Calling for Bangladeshis Worldwide · সৌদি আরব, UAE, কাতার, মালয়েশিয়া থেকে বাংলাদেশে সস্তায় কল</p>
+  <p class="muted small">© 2026 CHAT-Pay. Demo website — payments, calls and chats are simulated in your browser (saved locally). Connect a real calling/payment provider before going live.</p>
+  <nav><a href="#app">Dialer</a> · <a href="#rates">Rates</a> · <a href="#agent">Agent</a> · <button class="linklike" id="termsBtn">Terms &amp; Privacy</button></nav>
+</footer>
+
+<!-- ============ MODALS ============ -->
+<div class="overlay hidden" id="authOverlay">
+  <div class="modal">
+    <button class="close" data-close="authOverlay">✕</button>
+    <img src="assets/logo.png" class="modal-logo" alt="CHAT-Pay">
+    <h2 id="authTitle">Welcome back</h2>
+    <p class="muted" id="authSub">Sign in to your wallet, rates and call history.</p>
+    <div class="auth-tabs">
+      <button id="authTabLogin" class="active">Sign in</button>
+      <button id="authTabRegister">Create account</button>
+    </div>
+    <form id="authForm">
+      <label id="nameField" class="hidden">Full name<input id="authName" placeholder="e.g. Mohammad Rahim"></label>
+      <label>Mobile number<input id="authPhone" placeholder="01XXXXXXXXX" required inputmode="tel"></label>
+      <label>Password<input id="authPass" type="password" placeholder="••••••••" required></label>
+      <button class="btn btn-green btn-block" id="authSubmit">Sign in</button>
+    </form>
+    <p class="muted small">New user? <span class="green" id="authSwitch">Create new account</span> — get ৳10 free.</p>
+    <p class="bn-help">কোনো কিছু বুঝতে অসুবিধা হচ্ছে? <button class="linklike" data-open-tutorial>ক্লিক করুন</button> ভিডিও দেখুন।</p>
+    <p class="muted small">By continuing you agree to the CHAT-Pay terms of service and privacy policy.</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="rechargeOverlay">
+  <div class="modal">
+    <button class="close" data-close="rechargeOverlay">✕</button>
+    <h2 id="rechargeTitle">Add money</h2>
+    <p class="muted" id="rechargeSub">Choose an amount</p>
+    <div class="amount-row big" id="rechargeAmounts">
+      <button data-amt="100">৳100</button><button data-amt="200">৳200</button>
+      <button data-amt="500">৳500</button><button data-amt="1000">৳1000</button>
+    </div>
+    <label>Custom amount (৳)<input type="number" id="rechargeCustom" min="10" placeholder="e.g. 300"></label>
+    <button class="btn btn-green btn-block" id="rechargeConfirm">Pay now</button>
+    <p class="muted small">Demo payment — no real money moves. In production this opens bKash/Nagad/Rocket checkout.</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="agentOverlay">
+  <div class="modal">
+    <button class="close" data-close="agentOverlay">✕</button>
+    <h2>এজেন্ট আবেদন ফরম</h2>
+    <p class="muted">কোনো ইনভেস্ট লাগবে না — ফ্রি আবেদন করুন।</p>
+    <form id="agentForm">
+      <label>আপনার নাম<input required id="agentName" placeholder="Full name"></label>
+      <label>মোবাইল নম্বর<input required id="agentPhone" placeholder="01XXXXXXXXX" inputmode="tel"></label>
+      <label>এলাকা / জেলা<input required id="agentArea" placeholder="e.g. Jeddah, Saudi Arabia / Dhaka"></label>
+      <label>আপনি কোথা থেকে কাস্টমার আনবেন?
+        <select id="agentType"><option>নিজের এলাকা / দোকান</option><option>অনলাইন (Facebook/WhatsApp)</option><option>প্রবাসী কমিউনিটি</option></select></label>
+      <button class="btn btn-green btn-block">আবেদন জমা দিন</button>
+    </form>
+  </div>
+</div>
+
+<div class="overlay hidden" id="tutorialOverlay">
+  <div class="modal wide-modal">
+    <button class="close" data-close="tutorialOverlay">✕</button>
+    <h2 id="tutTitle">ভিডিও টিউটোরিয়াল</h2>
+    <div class="video-box" id="tutVideo">▶<small>Video tutorial</small></div>
+    <ol id="tutSteps" class="tut-steps"></ol>
+    <button class="btn btn-green btn-block" data-close="tutorialOverlay">বুঝেছি, ধন্যবাদ!</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="termsOverlay">
+  <div class="modal">
+    <button class="close" data-close="termsOverlay">✕</button>
+    <h2>Terms &amp; Privacy</h2>
+    <p class="muted left">CHAT-Pay is a prepaid calling service: you pay only for minutes you talk, rates are shown before you dial, and your balance never expires. This demo stores your account, wallet, chats and call history only in your own browser (localStorage) — no data is sent to a server. Before commercial launch, connect a licensed carrier route and a payment provider (bKash/Nagad/Rocket) and publish full legal terms.</p>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
