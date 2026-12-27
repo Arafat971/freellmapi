@@ -51,21 +51,21 @@ Vultr-এর বদলে Oracle-এর **Always Free** সার্ভার �
 
 ### ধাপ ৩ — Free domain (DuckDNS, বিনামূল্যে) + SSL certificate
 Browser (WSS)-এর জন্য একটা domain লাগে — টাকা দিয়ে কেনার দরকার নেই:
-1. https://www.duckdns.org — GitHub/Google দিয়ে login → subdomain নিন, যেমন `chatpaysip`
-   → আপনার domain: `chatpaysip.duckdns.org`, current IP-তে VPS-এর IP বসিয়ে **update** চাপুন
+1. https://www.duckdns.org — GitHub/Google দিয়ে login → subdomain নিন, যেমন `chat-pay`
+   → আপনার domain: `chat-pay.duckdns.org`, current IP-তে VPS-এর IP বসিয়ে **update** চাপুন
 
 VPS terminal-এ (SSH দিয়ে login করে — ধাপ ২-এর `ssh -i ... ubuntu@IP`):
 ```bash
 apt update && apt install -y docker.io docker-compose-v2 certbot
 # SSL certificate (domain-এর জন্য, বিনামূল্যে):
-certbot certonly --standalone -d chatpaysip.duckdns.org
+certbot certonly --standalone -d chat-pay.duckdns.org
 mkdir -p certs
-cat /etc/letsencrypt/live/chatpaysip.duckdns.org/fullchain.pem \
-    /etc/letsencrypt/live/chatpaysip.duckdns.org/privkey.pem > certs/wss.pem
-cp /etc/letsencrypt/live/chatpaysip.duckdns.org/fullchain.pem certs/cacert.pem
+cat /etc/letsencrypt/live/chat-pay.duckdns.org/fullchain.pem \
+    /etc/letsencrypt/live/chat-pay.duckdns.org/privkey.pem > certs/wss.pem
+cp /etc/letsencrypt/live/chat-pay.duckdns.org/fullchain.pem certs/cacert.pem
 openssl dhparam -out certs/dh1024.pem 1024
 ```
-⚠️ `chatpaysip` এর জায়গায় আপনার নিজের DuckDNS নাম বসান।
+⚠️ `chat-pay` এর জায়গায় আপনার নিজের DuckDNS নাম বসান।
 
 ### ধাপ ৪ — VPS-এ সব চালু করা (copy-paste)
 ```bash
@@ -78,7 +78,7 @@ nano .env
 `nano`-তে কোন ঘরে কী বসাবেন (নিচের দিকে arrow key দিয়ে যান):
 | ঘর | কী বসাবেন | কোথা থেকে |
 |---|---|---|
-| `SIP_DOMAIN` | `chatpaysip.duckdns.org` | ধাপ ৩ |
+| `SIP_DOMAIN` | `chat-pay.duckdns.org` | ধাপ ৩ |
 | `SIP_CARRIER_HOST` | PacketExchange-এর host | ধাপ ১ |
 | `SIP_CARRIER_USERNAME` | PacketExchange username | ধাপ ১ |
 | `SIP_CARRIER_PASSWORD` | PacketExchange password | ধাপ ১ |
@@ -104,7 +104,7 @@ Firewall (VPS terminal-এ একবার): `ufw allow 5060/udp; ufw allow 5060
 
 ### ধাপ ৫ — Vercel-এ ৫টা env var (2 মিনিট)
 Vercel Dashboard → **chat-pay** project → Settings → Environment Variables → এই ৫টা যোগ করুন:
-`FREESWITCH_WSS_URL=wss://chatpaysip.duckdns.org:7443`, `SIP_DOMAIN=chatpaysip.duckdns.org`,
+`FREESWITCH_WSS_URL=wss://chat-pay.duckdns.org:7443`, `SIP_DOMAIN=chat-pay.duckdns.org`,
 `SIP_CARRIER_HOST=<ধাপ ১-এর host>`, `FREESWITCH_EXTENSION_PASSWORD=<ধাপ ৪-এর একই password>`,
 `FREESWITCH_WEBHOOK_SECRET=<ধাপ ৪-এর একই secret>`
 
