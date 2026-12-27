@@ -9,6 +9,87 @@
 
 বাকি সব — Docker সেটআপ, ব্রাউজার থেকে কল, সার্ভার-সাইড বিলিং — এখানে রেডি।
 
+## 🟢 সহজ গাইড — শুরু থেকে শেষ (নতুনদের জন্য)
+
+মোট সময় ~৩০–৪৫ মিনিট। খরচ: PacketExchange test $5 + Vultr-এ প্রথম $10–20 credit।
+
+### ধাপ ১ — PacketExchange অ্যাকাউন্ট + বাংলাদেশ রুট ($5 test)
+1. https://packetexchange.io/register — email+password দিন অথবা Google দিয়ে ঢুকুন
+2. Dashboard-এ **$5 top up** করুন (card বা crypto)
+3. এই লিংকে যান: https://packetexchange.io/marketplace?number=8801712345678
+   বাংলাদেশ মোবাইলের সব route দেখাবে (দাম $0.0101/min থেকে, 1/1 billing)
+4. একটা route **Buy** করুন — Buy করলেই SIP details পেয়ে যাবেন:
+   `host`, `username`, `password`, port `5060` (digest auth, REGISTER লাগে না)
+5. এই ৪টা তথ্য নিজের কাছে (খাতায়/নোটে) লিখে রাখুন — **আমাকে বা চ্যাটে পাঠাবেন না!**
+
+### ধাপ ২ — Vultr Singapore VPS কেনা
+1. https://www.vultr.com — **Sign Up** (email/Google), payment card যোগ করুন, মিনিমাম $10 credit দিন
+2. **Deploy** বাটন → Cloud Compute → Region: **Singapore** → OS: **Ubuntu 24.04 LTS**
+3. Plan: **2 vCPU / 4 GB RAM (Regular, ~$20/মাস)** → **Deploy Now** (১ মিনিটে রেডি)
+4. Server-এর **IPv4 IP** কপি করুন; panel-এ root password দেখায় (চোখের icon)
+5. Login করার সহজ উপায়: server row-র **⋯ menu → View Console** (browser থেকেই terminal খুলবে, কিছু install লাগবে না)
+
+### ধাপ ৩ — Free domain (DuckDNS, বিনামূল্যে) + SSL certificate
+Browser (WSS)-এর জন্য একটা domain লাগে — টাকা দিয়ে কেনার দরকার নেই:
+1. https://www.duckdns.org — GitHub/Google দিয়ে login → subdomain নিন, যেমন `chatpaysip`
+   → আপনার domain: `chatpaysip.duckdns.org`, current IP-তে VPS-এর IP বসিয়ে **update** চাপুন
+
+VPS terminal-এ (View Console বা SSH দিয়ে login করে):
+```bash
+apt update && apt install -y docker.io docker-compose-v2 certbot
+# SSL certificate (domain-এর জন্য, বিনামূল্যে):
+certbot certonly --standalone -d chatpaysip.duckdns.org
+mkdir -p certs
+cat /etc/letsencrypt/live/chatpaysip.duckdns.org/fullchain.pem \
+    /etc/letsencrypt/live/chatpaysip.duckdns.org/privkey.pem > certs/wss.pem
+cp /etc/letsencrypt/live/chatpaysip.duckdns.org/fullchain.pem certs/cacert.pem
+openssl dhparam -out certs/dh1024.pem 1024
+```
+⚠️ `chatpaysip` এর জায়গায় আপনার নিজের DuckDNS নাম বসান।
+
+### ধাপ ৪ — VPS-এ সব চালু করা (copy-paste)
+```bash
+git clone https://github.com/Arafat971/freellmapi.git
+cd freellmapi/chat-pay/freeswitch
+cp .env.example .env
+nano .env
+```
+
+`nano`-তে কোন ঘরে কী বসাবেন (নিচের দিকে arrow key দিয়ে যান):
+| ঘর | কী বসাবেন | কোথা থেকে |
+|---|---|---|
+| `SIP_DOMAIN` | `chatpaysip.duckdns.org` | ধাপ ৩ |
+| `SIP_CARRIER_HOST` | PacketExchange-এর host | ধাপ ১ |
+| `SIP_CARRIER_USERNAME` | PacketExchange username | ধাপ ১ |
+| `SIP_CARRIER_PASSWORD` | PacketExchange password | ধাপ ১ |
+| `FROM_USER` | PacketExchange username (বা callback নম্বর) | ধাপ ১ |
+| `FREESWITCH_EXTENSION_PASSWORD` | নিজে বানানো শক্ত password | নিজে তৈরি করুন |
+| `ESL_PASSWORD` | আরেকটা শক্ত password | নিজে তৈরি করুন |
+| `FREESWITCH_WEBHOOK_SECRET` | আরেকটা শক্ত password | নিজে তৈরি করুন (Vercel-এও একইটা লাগবে) |
+
+Save: **Ctrl+O** → Enter → **Ctrl+X** (বের হওয়া)
+
+```bash
+docker compose up -d
+docker logs chatpay-freeswitch --tail 30
+docker logs chatpay-cdr-watcher --tail 20
+```
+`cdr-watcher` log-এ **"subscribed to CHANNEL_HANGUP_COMPLETE"** দেখলেই বুঝবেন সব চলছে ✅
+Firewall (VPS terminal-এ একবার): `ufw allow 5060/udp; ufw allow 5060/tcp; ufw allow 7443/tcp; ufw allow 16384:32768/udp; ufw allow ssh; ufw enable`
+
+### ধাপ ৫ — Vercel-এ ৫টা env var (2 মিনিট)
+Vercel Dashboard → **chat-pay** project → Settings → Environment Variables → এই ৫টা যোগ করুন:
+`FREESWITCH_WSS_URL=wss://chatpaysip.duckdns.org:7443`, `SIP_DOMAIN=chatpaysip.duckdns.org`,
+`SIP_CARRIER_HOST=<ধাপ ১-এর host>`, `FREESWITCH_EXTENSION_PASSWORD=<ধাপ ৪-এর একই password>`,
+`FREESWITCH_WEBHOOK_SECRET=<ধাপ ৪-এর একই secret>`
+
+তারপর আমাকে শুধু বলুন **"হয়ে গেছে"** — আমি redeploy করে টেস্ট কল পর্যন্ত যাচাই করে দেব।
+
+🆘 কোথাও আটকালে: কোন ধাপে আটকেছেন বলুন + `docker logs` এর screenshot পাঠান
+(**password-এর জায়গা ঢেকে/কেটে দেবেন**) — বাকিটা আমি দেখে বলছি।
+
+---
+
 ## 🏗️ সিস্টেমটা কীভাবে কাজ করবে
 
 ```

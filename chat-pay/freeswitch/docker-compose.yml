@@ -11,6 +11,9 @@ services:
     volumes:
       - ./templates:/opt/chatpay/templates:ro
       - ./entrypoint.sh:/opt/chatpay/entrypoint.sh:ro
+      # TLS certs for WSS (Let's Encrypt via DuckDNS domain — see README "সহজ গাইড").
+      # If ./certs is empty, entrypoint copies the image's stock self-signed certs.
+      - ./certs:/etc/freeswitch/certs
     ports:
       - "5060:5060/udp"
       - "5060:5060/tcp"
