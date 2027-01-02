@@ -1,0 +1,22 @@
+<!-- Browser/SIP.js profile: plain SIP 5060 + WebSocket/WSS for WebRTC.
+     WSS needs the certs entrypoint.sh copies into /etc/freeswitch/certs.
+     Behind NAT/proxy, ext-sip-ip/ext-rtp-ip/local_ip_v4 handling may need
+     tuning per VPS (see FreeSWITCH docs: switch.conf.xml + sofia.conf.xml). -->
+<profile name="internal">
+  <settings>
+    <param name="debug" value="0"/>
+    <param name="sip-port" value="5060"/>
+    <param name="dialplan" value="XML"/>
+    <param name="context" value="default"/>
+    <param name="domain-name" value="__SIP_DOMAIN__"/>
+    <param name="inbound-codec-prefs" value="PCMU,PCMA,OPUS"/>
+    <param name="outbound-codec-prefs" value="PCMU,PCMA,OPUS"/>
+    <param name="rtp-timer-name" value="soft"/>
+    <param name="ext-rtp-ip" value="$${local_ip_v4}"/>
+    <param name="ext-sip-ip" value="$${local_ip_v4}"/>
+    <param name="ws-enabled" value="true"/>
+    <param name="wss-enabled" value="true"/>
+    <param name="wss-port" value="7443"/>
+    <param name="tls-cert-dir" value="/etc/freeswitch/certs"/>
+  </settings>
+</profile>

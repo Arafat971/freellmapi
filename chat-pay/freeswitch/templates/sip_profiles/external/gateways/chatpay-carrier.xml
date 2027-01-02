@@ -1,0 +1,14 @@
+<!-- Wholesale SIP carrier trunk (e.g. IDT Telecom / PacketExchange test account).
+     register=false suits IP-auth trunks; set true if your carrier uses REGISTER.
+     Confirm CLI behaviour (caller-id-in-from) with the carrier on a test call. -->
+<gateway name="chatpay-carrier">
+  <param name="username" value="__CARRIER_USERNAME__"/>
+  <param name="password" value="__CARRIER_PASSWORD__"/>
+  <param name="from-user" value="__FROM_USER__"/>
+  <param name="from-domain" value="__SIP_DOMAIN__"/>
+  <param name="proxy" value="__CARRIER_HOST__"/>
+  <param name="register" value="false"/>
+  <param name="caller-id-in-from" value="true"/>
+  <param name="codec-prefs" value="PCMU,PCMA,G729"/>
+  <param name="ping" value="30"/>
+</gateway>

@@ -1,0 +1,31 @@
+# CHAT-Pay voice media server: FreeSWITCH (WebRTC <-> wholesale SIP carrier)
+# + CDR watcher that bills every call server-side (see README.md in this folder).
+services:
+  freeswitch:
+    image: signalwire/freeswitch:latest
+    container_name: chatpay-freeswitch
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/opt/chatpay/entrypoint.sh"]
+    command: ["-nf"]
+    env_file: [.env]
+    volumes:
+      - ./templates:/opt/chatpay/templates:ro
+      - ./entrypoint.sh:/opt/chatpay/entrypoint.sh:ro
+      # TLS certs for WSS (Let's Encrypt via DuckDNS domain — see README "সহজ গাইড").
+      # If ./certs is empty, entrypoint copies the image's stock self-signed certs.
+      - ./certs:/etc/freeswitch/certs
+    ports:
+      - "5060:5060/udp"
+      - "5060:5060/tcp"
+      - "7443:7443/tcp"          # WSS for browser SIP.js (TLS certs from image)
+      - "127.0.0.1:8021:8021"    # ESL — host loopback only (watcher uses docker net)
+      - "16384-32768:16384-32768/udp"  # RTP media
+  cdr-watcher:
+    image: node:22-alpine
+    container_name: chatpay-cdr-watcher
+    restart: unless-stopped
+    command: ["node", "/opt/chatpay/cdr-watcher.js"]
+    env_file: [.env]
+    volumes:
+      - ./cdr-watcher.js:/opt/chatpay/cdr-watcher.js:ro
+    depends_on: [freeswitch]

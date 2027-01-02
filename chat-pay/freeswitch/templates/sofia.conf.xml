@@ -1,0 +1,10 @@
+<configuration name="sofia.conf" description="CHAT-Pay SIP profiles">
+  <global_settings>
+    <param name="log-level" value="0"/>
+    <param name="max-sessions" value="1000"/>
+  </global_settings>
+  <profiles>
+    <X-PRE-PROCESS cmd="include" data="sip_profiles/internal/*.xml"/>
+    <X-PRE-PROCESS cmd="include" data="sip_profiles/external/*.xml"/>
+  </profiles>
+</configuration>

@@ -1,0 +1,21 @@
+<!-- CHAT-Pay outbound dialplan (context: default, i.e. browser extensions).
+     The browser passes header X-ChatPay-CallId (created by /api/calls/session);
+     cdr-watcher.js reads channel vars on hangup and bills server-side.
+     NOTE: destination allow-listing by balance is enforced at the app layer
+     (session) in v1 — harden with a Lua authorize hook before scale. -->
+<extension name="chatpay_outbound">
+  <condition field="destination_number" expression="^(\+?[0-9]{7,15})$">
+    <action application="set" data="chatpay_destination=$1"/>
+    <action application="set" data="chatpay_call_id=${sip_h_X-ChatPay-CallId}"/>
+    <action application="absolute_timeout" data="7200"/>
+    <action application="bridge" data="sofia/gateway/chatpay-carrier/$1"/>
+  </condition>
+</extension>
+<!-- Free 121 customer care -> support extension 2000 (operator softphone). -->
+<extension name="chatpay_care121">
+  <condition field="destination_number" expression="^121$">
+    <action application="set" data="chatpay_destination=121"/>
+    <action application="set" data="chatpay_call_id=${sip_h_X-ChatPay-CallId}"/>
+    <action application="bridge" data="user/2000"/>
+  </condition>
+</extension>
